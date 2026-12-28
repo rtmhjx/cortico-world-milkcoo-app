@@ -1407,6 +1407,7 @@ export class TinaMobileWorld {
 export default {
   id: WORLD_ID, label: WORLD_LABEL,
   defaults: () => ({ enabled: false, host: '0.0.0.0', port: 7801, advertiseHost: 'auto', petPort: 7797, consolePort: 17788, tokenSecret: 'MILKCOO_APP_TOKEN',
+    consoleUiUrl: '', starpostApk: '', starpostBotId: '',
     petTouchWindowMs: PET_TOUCH_WINDOW_MS, petTouchMaxBatch: PET_TOUCH_MAX_BATCH, interruptOnUserMessage: true }),
   create(context) {
     migrateWorldIdentity(context);

@@ -66,6 +66,7 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
+    "test:offline": "node --import ./test/fixtures/loopback-only.mjs --test test/*.test.mjs",
     "check": "node --check src/world.mjs && node --check src/store.mjs"
   },
   "author": {

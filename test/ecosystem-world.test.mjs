@@ -2,13 +2,13 @@ import { readBootstrap } from './apk-bootstrap-reader.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer, request as httpRequest } from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { companion, needsClients } from './client-fixtures.mjs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { TinaMobileWorld } from '../src/world.mjs';
 
 const TOKEN = 'synthetic-ecosystem-world-token';
-const TEMPLATE = new URL('../client/Coo-Mobile-0.6.0-dev.2-debug.apk', import.meta.url);
 const headers = { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' };
 
 async function fixture(t, providers = []) {
@@ -122,7 +122,7 @@ test('real World native Bottle invoke returns upstream JSON and refuses to deliv
   assert.equal((await html.json()).error, 'BOTTLE_JSON_UNAVAILABLE');
 });
 
-const androidRequests = JSON.parse(readFileSync(new URL('../../paid-relay/fixtures/android-service-frontend-requests.json', import.meta.url), 'utf8'));
+const androidRequests = JSON.parse(readFileSync(new URL('./fixtures/android-service-frontend-requests.json', import.meta.url), 'utf8'));
 for (const sample of androidRequests.requests) {
   test(`real World carries Android ${sample.name} operation and scene to its service adapter`, async t => {
     const { world, api } = await fixture(t);
@@ -208,9 +208,7 @@ test('World handoff rejects expired and logged-out tickets even without APK temp
   assert.equal(catalog.services.find(item => item.id === 'flower-town').authState, 'connected');
 });
 
-test('World printing creates fresh APK tickets and device-scoped redemption is replayable for one operation', {
-  skip: !existsSync(TEMPLATE),
-}, async t => {
+test('World printing creates fresh APK tickets and device-scoped redemption is replayable for one operation', needsClients(companion), async t => {
   const { base, owner, api } = await fixture(t, [identityProvider()]);
   await login(owner);
   const print = async () => {

@@ -111,6 +111,22 @@ World 数据库位于此部署的 `dataDir/mobile.sqlite`（含 WAL），保存�
 
 “模型”页通过已连接的 Coo 控制台选择模型与思考强度，手机不接收模型 API Key；Coo 的 World 页面同时提供电脑端快捷面板和原生“模型连接”入口。两端修改的是同一套 Coo 设置，电脑读屏也可从快捷面板或手机开启。该设置可能影响使用同一模型连接的其他窗口，已发出的请求不改变。多开 Coo 时应先检查此 World 的控制台端口；控制台本身需要身份验证时，手机入口会提示不可用，不会绕过原有登录。
 
+## 独立仓库验证
+
+使用 Node.js 24 运行 `npm run check` 和 `npm test`。在独立检出中用 `npm run test:offline` 可将网络访问限制在测试进程本身的回环监听器。默认测试使用合成数据、临时 SQLite 和本地假宿主，覆盖消息的 `interrupt` 触发、旧版数据隔离、Android 请求格式和内置适配器的文件摘要。回归样本和 FFAHub 地址策略与 [Tina 同版本实现](https://github.com/rtmhjx/tina-self-evolution/tree/fb4555eee9f7e5a7b253afe60b6b2406668155b0/packages/cortico-world-milkcoo-app) 对齐。浏览器和服务端都保留 `https://ffahub.net` 的域名。
+
+需要核对 API 6 的宿主行为时，将已安装依赖的 Cortico 源码放在同级 `Cortico/` 目录，执行以下命令。它在临时部署中启动真正的 Core，使用假模型并暂停消息投递，核对手机媒体从保存到读回的完整链路。
+
+```sh
+node ../Cortico/node_modules/vitest/vitest.mjs run --config test/vitest.api6.config.mjs
+```
+
+以下集成测试在缺少相应输入时会说明跳过原因。
+
+- 将同版本安装模板放入 `client/` 可验证 Android 和 iOS 下载流程。测试不会自动下载安装包。
+- 同级的 `coo-world/`、`auth-adapter/` 和 `paid-relay/` 分别用于跨版本共存、源码比对和 Python 中转联调。`COODOCK_OFFLINE_TEST=1` 关闭中转与局域网联调，局域网测试须显式设置 `COODOCK_TEST_LAN=1`。
+- 手机键盘测试读取同级 `coo-lite/android/app/src/main/assets/pet-keyboard.mjs`。也可设置 `COODOCK_PHONE_FLOOR` 指向本地 Android 源文件，指定路径无效时测试会失败。
+
 ## 后续备忘
 
 - 调研 Live2D 类型的 World 和角色资源格式，在保留电脑端 World 可插拔、手机本地渲染和外观状态同步的前提下评估兼容方案。本版未接入 Live2D，也不承诺现有角色包可直接作为 Live2D 运行。

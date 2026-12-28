@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import os, { tmpdir } from 'node:os';
+import { syncBuiltinESMExports } from 'node:module';
 import { createHash, X509Certificate } from 'node:crypto';
-import { Readable } from 'node:stream';
+import { Readable, Writable } from 'node:stream';
 import { connect } from 'node:tls';
+import { Server } from 'node:net';
 import { request } from 'node:https';
 import { createServer as createHttpServer } from 'node:http';
 import { CooDockStarpostLan, lanEndpoints, makeLanIdentity } from '../src/starpost-lan.mjs';
@@ -41,16 +43,8 @@ test('LAN media is content-hashed, byte bounded and scoped by bot and deployment
   assert.deepEqual(await dock.read('10001', value), input);
 });
 
-test('real LAN HTTPS enforces auth and keeps direct and relayed media on the same deployment', async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'coodock-lan-wire-'));
-  const dock = new CooDockStarpostLan({}, directory, directory);
-  t.after(async () => { await dock.close(); await rm(directory, { recursive: true, force: true }); });
-  await dock.start();
-  const lane = dock.prepare({ botId: '10001', installationId: 'same-deployment', routeEpoch: 3, expiresAt: Date.now() + 60_000 });
-  if (!lane) { t.skip('测试机没有活动的私网 IPv4'); return; }
-  dock.identity = { botId: '10001', installationId: 'same-deployment' };
-  const endpoint = new URL(lane.endpoints[0].url);
-  const ca = await new Promise((resolve, reject) => {
+function publicLeaf(endpoint, fingerprint) {
+  return new Promise((resolve, reject) => {
     // This first TLS connection obtains the public certificate only. It sends
     // no HTTP headers and checks the fingerprint before trusting the leaf.
     const socket = connect({ host: endpoint.hostname, port: Number(endpoint.port), rejectUnauthorized: false });
@@ -59,10 +53,57 @@ test('real LAN HTTPS enforces auth and keeps direct and relayed media on the sam
     socket.once('secureConnect', () => {
       const leaf = new X509Certificate(socket.getPeerCertificate().raw);
       socket.end();
-      if (leaf.fingerprint256.toLowerCase().replaceAll(':', '') !== lane.serverFingerprint) reject(new Error('Wrong LAN identity'));
+      if (leaf.fingerprint256.toLowerCase().replaceAll(':', '') !== fingerprint) reject(new Error('Wrong LAN identity'));
       else resolve(leaf.toString());
     });
   });
+}
+
+test('a real loopback TLS connection pins the public leaf and cannot enter a private LAN route', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'coodock-lan-local-'));
+  const dock = new CooDockStarpostLan({}, directory, directory);
+  t.after(async () => { await dock.close(); await rm(directory, { recursive: true, force: true }); });
+
+  // The production listener binds all LAN interfaces. This test only needs
+  // loopback, even when invoked independently of the offline test preloader.
+  const listen = Server.prototype.listen;
+  const binding = t.mock.method(Server.prototype, 'listen', function (port, host, ready) {
+    return listen.call(this, port, '127.0.0.1', ready);
+  });
+  try { await dock.start(); } finally { binding.mock.restore(); }
+  assert.equal(dock.server.address().address, '127.0.0.1');
+  const endpoint = new URL('https://127.0.0.1:' + dock.server.address().port + '/v1/lan/health');
+  const ca = await publicLeaf(endpoint, dock.fingerprint);
+  const result = await new Promise((resolve, reject) => {
+    const req = request(endpoint, { ca, checkServerIdentity: (_host, cert) =>
+      cert.fingerprint256.toLowerCase().replaceAll(':', '') === dock.fingerprint ? undefined : new Error('Wrong LAN identity'),
+    }, res => {
+      const chunks = [];
+      res.on('data', part => chunks.push(part));
+      res.on('end', () => resolve({ status: res.statusCode, body: Buffer.concat(chunks).toString() }));
+      res.once('error', reject);
+    });
+    req.setTimeout(3000, () => req.destroy(new Error('HTTPS test timeout')));
+    req.once('error', reject);
+    req.end();
+  });
+  assert.equal(result.status, 403);
+  assert.equal(JSON.parse(result.body).error, 'LAN_ONLY');
+});
+
+test('real LAN HTTPS enforces auth and keeps direct and relayed media on the same deployment', {
+  skip: process.env.COODOCK_OFFLINE_TEST === '1' || process.env.COODOCK_TEST_LAN !== '1'
+    ? 'Private-interface HTTPS requires an explicit COODOCK_TEST_LAN=1 test run' : false,
+}, async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'coodock-lan-wire-'));
+  const dock = new CooDockStarpostLan({}, directory, directory);
+  t.after(async () => { await dock.close(); await rm(directory, { recursive: true, force: true }); });
+  await dock.start();
+  const lane = dock.prepare({ botId: '10001', installationId: 'same-deployment', routeEpoch: 3, expiresAt: Date.now() + 60_000 });
+  if (!lane) { t.skip('测试机没有活动的私网 IPv4'); return; }
+  dock.identity = { botId: '10001', installationId: 'same-deployment' };
+  const endpoint = new URL(lane.endpoints[0].url);
+  const ca = await publicLeaf(endpoint, lane.serverFingerprint);
   const call = (path, method = 'GET', bearer = lane.lanToken, body, mime = 'application/octet-stream') =>
     new Promise((resolve, reject) => {
       const req = request(new URL(path, endpoint), { method, ca, checkServerIdentity: (_host, cert) =>
@@ -98,7 +139,7 @@ test('real LAN HTTPS enforces auth and keeps direct and relayed media on the sam
 
 test('an authorized Bot discovers scoped services, saves typed settings and submits a pet gesture once', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'coodock-bound-'));
-  const world = new TinaMobileWorld({ cfg: { petPort: 1 }, botDir: directory });
+  const world = new TinaMobileWorld({ cfg: { petPort: 1, petTouchWindowMs: 0 }, botDir: directory });
   world.store = new MobileStore(':memory:');
   let kicks = 0;
   world.kick = () => { kicks++; };
@@ -260,4 +301,61 @@ test('an explicitly selected Starpost template must exist as a file', async t =>
   assert.equal(starpostTemplate(apk), apk);
   assert.equal(starpostTemplate(directory), null);
   assert.equal(starpostTemplate(join(directory, 'missing.apk')), null);
+});
+
+test('offline LAN handlers preserve media and reject requests outside the selected deployment', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'coodock-lan-handlers-'));
+  const dock = new CooDockStarpostLan({}, directory, directory);
+  t.after(async () => { await dock.close(); await rm(directory, { recursive: true, force: true }); });
+  const deployment = { botId: '10001', installationId: 'local-fixture', routeEpoch: 3, expiresAt: Date.now() + 60_000 };
+  dock.setStarpostDeployment(deployment);
+
+  // Supply a synthetic interface to prepare() without relying on any OS
+  // network adapter. Request/response streams below never open a socket.
+  dock.server = { address: () => ({ port: 8765 }) };
+  dock.fingerprint = makeLanIdentity().fingerprint;
+  const address = '192.168.10.10';
+  const interfaces = t.mock.method(os, 'networkInterfaces', () => ({
+    Ethernet: [{ address, family: 'IPv4', internal: false }],
+  }));
+  let lane;
+  try {
+    syncBuiltinESMExports();
+    lane = dock.prepare(deployment);
+  } finally {
+    interfaces.mock.restore();
+    syncBuiltinESMExports();
+  }
+  assert.equal(lane.endpoints[0].url, 'https://' + address + ':8765');
+  const call = async (url, { body, token = lane.lanToken, remoteAddress = '192.168.10.11' } = {}) => {
+    const req = Readable.from(body ? [body] : []);
+    req.method = body ? 'POST' : 'GET';
+    req.url = url;
+    req.socket = { remoteAddress, localAddress: address };
+    req.headers = { authorization: 'Bearer ' + token };
+    if (body) Object.assign(req.headers, { 'content-type': 'application/octet-stream',
+      'content-length': body.length, 'x-content-sha256': createHash('sha256').update(body).digest('hex') });
+    const chunks = [];
+    const response = new Writable({ write(chunk, encoding, done) { chunks.push(chunk); done(); } });
+    response.writeHead = status => { response.statusCode = status; };
+    await dock.handle(req, response);
+    return { status: response.statusCode, bytes: Buffer.concat(chunks) };
+  };
+  await assert.rejects(call('/v1/lan/health', { remoteAddress: '127.0.0.1' }), { status: 403 });
+  await assert.rejects(call('/v1/lan/health', { token: 'a'.repeat(43) }), { status: 401 });
+  const health = await call('/v1/lan/health');
+  assert.equal(health.status, 200);
+  assert.equal(JSON.parse(health.bytes).serverFingerprint, lane.serverFingerprint);
+  assert.ok(dock.phoneOnline(deployment.botId));
+  const body = Buffer.from('local fixture media');
+  const upload = await call('/v1/owner/media', { body });
+  assert.equal(upload.status, 201);
+  const path = '/v1/owner/media/' + JSON.parse(upload.bytes).mediaId;
+  assert.deepEqual((await call(path)).bytes, body);
+  const request = { method: 'GET', path: path + '?offset=0' };
+  const relayed = await dock.relay(deployment.botId, deployment.installationId, request);
+  assert.deepEqual(Buffer.from(relayed.result.data, 'base64'), body);
+  await assert.rejects(dock.relay(deployment.botId, 'another-pc', request), { status: 503 });
+  dock.revoke();
+  await assert.rejects(call('/v1/lan/health'), { status: 401 });
 });

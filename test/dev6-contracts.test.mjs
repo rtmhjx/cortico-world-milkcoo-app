@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { nativeControlOperation } from '../src/coodock-native-controls.mjs';
 import { WorkbenchBridge } from '../src/workbench-bridge.mjs';
 import { addBootstrap } from '../src/apk-bootstrap.mjs';
+import { companion, needsClients } from './client-fixtures.mjs';
 import { readBootstrap } from './apk-bootstrap-reader.mjs';
 
 test('nativeControlOperation allows /api/prompts/prefix, /api/worlds/visibility, and /api/session/reload-prefix', () => {
@@ -72,16 +73,16 @@ test('WorkbenchBridge confirms /api/worlds/activation against Cortico status: ac
   assert.equal(pfx.value.segments[0].sourceKey, 'selfMem.seed');
 });
 
-test('addBootstrap preserves lanEndpoint and hostLabel alongside endpoint', () => {
-  const apk = readFileSync(new URL('../client/CooDock-0.6.0-beta.1-companion-debug.apk', import.meta.url));
+test('addBootstrap preserves lanEndpoint and hostLabel alongside endpoint', needsClients(companion), () => {
+  const apk = readFileSync(companion);
   const out = addBootstrap(apk, {
-    endpoint: 'https://mental-weight-retro-pee.trycloudflare.com',
+    endpoint: 'https://mobile.example.test',
     lanEndpoint: 'http://192.168.1.3:7801',
     hostLabel: '电脑 Tina',
     token: 'test-token',
   });
   const parsed = readBootstrap(out);
-  assert.equal(parsed.endpoint, 'https://mental-weight-retro-pee.trycloudflare.com');
+  assert.equal(parsed.endpoint, 'https://mobile.example.test');
   assert.equal(parsed.lanEndpoint, 'http://192.168.1.3:7801');
   assert.equal(parsed.hostLabel, '电脑 Tina');
   assert.equal(parsed.token, 'test-token');

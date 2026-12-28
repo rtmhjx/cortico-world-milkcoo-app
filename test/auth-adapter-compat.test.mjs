@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { EcosystemSessions, EcosystemError, ECOSYSTEM_SECRET, dispatchEcosystemRequest } from '../src/ecosystem-session.mjs';
 
@@ -19,13 +19,24 @@ test('host compatibility facade reads unchanged v1 secrets and active pointers a
   assert.equal(JSON.parse(stored.get(ECOSYSTEM_SECRET)).version, 1);
 });
 
-test('World vendored generic source matches standalone package byte-for-byte', () => {
+test('vendored adapter matches its pinned upstream digests', () => {
+  const root = new URL('../src/vendor/coodock-auth-adapter/', import.meta.url);
+  const manifest = JSON.parse(readFileSync(new URL('UPSTREAM.json', root), 'utf8'));
+  assert.ok(manifest.files.length > 0);
+  for (const entry of manifest.files) {
+    const actual = readFileSync(new URL(entry.file, root));
+    assert.equal(createHash('sha256').update(actual).digest('hex'), entry.sha256, entry.file);
+  }
+});
+
+const upstream = new URL('../../auth-adapter/', import.meta.url);
+test('World vendored generic source matches standalone package byte-for-byte', {
+  skip: !existsSync(upstream) && 'Optional auth-adapter checkout is absent',
+}, () => {
   const root = new URL('../src/vendor/coodock-auth-adapter/', import.meta.url);
   const manifest = JSON.parse(readFileSync(new URL('UPSTREAM.json', root), 'utf8'));
   for (const entry of manifest.files) {
-    const actual = readFileSync(new URL(entry.file, root));
     const original = readFileSync(new URL(`../../${entry.source}`, import.meta.url));
-    assert.deepEqual(actual, original);
-    assert.equal(createHash('sha256').update(actual).digest('hex'), entry.sha256);
+    assert.deepEqual(readFileSync(new URL(entry.file, root)), original, entry.file);
   }
 });

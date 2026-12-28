@@ -1,0 +1,39 @@
+{
+  "description": "Synthetic direct-request examples matching Android ServiceFrontendHost.request and contextFor, without accounts or external services.",
+  "requests": [
+    {
+      "name": "GET status without body",
+      "payload": {
+        "serviceId": "bottle",
+        "method": "GET",
+        "path": "/status",
+        "body": null,
+        "context": {
+          "serviceId": "bottle",
+          "instanceId": "fixture-mailbox",
+          "deviceId": "phone-1",
+          "actorKind": "human",
+          "sceneId": "mailbox"
+        },
+        "operationId": "11111111-1111-4111-8111-111111111111"
+      }
+    },
+    {
+      "name": "POST pick with JSON body",
+      "payload": {
+        "serviceId": "bottle",
+        "method": "POST",
+        "path": "/pick",
+        "body": { "count": 1 },
+        "context": {
+          "serviceId": "bottle",
+          "instanceId": "fixture-beach",
+          "deviceId": "phone-2",
+          "actorKind": "human",
+          "sceneId": "beach"
+        },
+        "operationId": "22222222-2222-4222-8222-222222222222"
+      }
+    }
+  ]
+}

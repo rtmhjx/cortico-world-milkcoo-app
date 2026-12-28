@@ -76,7 +76,7 @@ export class CooDockCloudChannel {
   proofLink() {
     const identity = this.routeIdentity();
     if (!identity) throw new MobileError('DOCK_CLOUD_BOT_REQUIRED', 409);
-    const url = new URL('https://8.148.13.225:8443/');
+    const url = new URL('https://ffahub.net/');
     url.search = new URLSearchParams({ grant: 'coodock', scope: 'login',
       installationId: identity.installationId, deviceId: this.deviceId }).toString();
     return { authorizationUrl: url.href, installationId: identity.installationId, deviceId: this.deviceId };

@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createPhoneFloor } from '../../coo-lite/android/app/src/main/assets/pet-keyboard.mjs';
+import { existsSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+const source = process.env.COODOCK_PHONE_FLOOR
+  ? pathToFileURL(process.env.COODOCK_PHONE_FLOOR)
+  : new URL('../../coo-lite/android/app/src/main/assets/pet-keyboard.mjs', import.meta.url);
+const optional = !process.env.COODOCK_PHONE_FLOOR && !existsSync(source);
+const { createPhoneFloor } = optional ? {} : await import(source.href);
+const options = { skip: optional && 'Optional Android pet-keyboard.mjs is absent' };
 
 function fixture() {
   let clock = 0, queue = [], jumps = 0, landings = 0;
@@ -15,7 +23,7 @@ function fixture() {
   return { floor, position, moves, step, get jumps() { return jumps; }, get landings() { return landings; }, get pending() { return queue.length; } };
 }
 
-test('keyboard raises the floor once and closing makes a height-dependent fall and landing', () => {
+test('keyboard raises the floor once and closing makes a height-dependent fall and landing', options, () => {
   const f = fixture();
   f.floor.receive(true, 100); f.floor.receive(true, 282);
   assert.equal(f.jumps, 1);
@@ -31,7 +39,7 @@ test('keyboard raises the floor once and closing makes a height-dependent fall a
   assert.ok(f.moves.some(m => m.after > 546 && m.after < 780));
 });
 
-test('touch and existing airborne motion interrupt a fall without inventing a landing', () => {
+test('touch and existing airborne motion interrupt a fall without inventing a landing', options, () => {
   for (const interrupted of ['pressing', 'air']) {
     const f = fixture(); f.floor.receive(true, 282); f.floor.receive(false, 0); f.step();
     if (interrupted === 'pressing') f.position.pressing = true; else f.position.mode = 'air';
@@ -42,7 +50,7 @@ test('touch and existing airborne motion interrupt a fall without inventing a la
   }
 });
 
-test('reopening cancels an old fall and a free figure away from the floor stays free', () => {
+test('reopening cancels an old fall and a free figure away from the floor stays free', options, () => {
   const f = fixture(); f.floor.receive(true, 282); f.floor.receive(false, 0); f.step();
   f.floor.receive(true, 282);
   assert.equal(f.floor.state().falling, false);
@@ -56,7 +64,7 @@ test('reopening cancels an old fall and a free figure away from the floor stays 
   assert.equal(f.landings, 0);
 });
 
-test('a fixed-Y figure regains the full stage when the keyboard closes during a drag', () => {
+test('a fixed-Y figure regains the full stage when the keyboard closes during a drag', options, () => {
   const f = fixture();
   delete f.position.y; // The fixed-Y body reports no independent ground line.
   f.floor.receive(true, 282);

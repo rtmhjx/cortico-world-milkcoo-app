@@ -2,7 +2,8 @@ import { dockTool } from './dock-tool-fixture.mjs';
 import { readBootstrap } from './apk-bootstrap-reader.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { companion, workbench, iosSource, iosUnsigned, needsClients } from './client-fixtures.mjs';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { TinaMobileWorld, toolSchemas } from '../src/world.mjs';
@@ -12,7 +13,6 @@ import { createServer, request as httpRequest } from 'node:http';
 import { MobilePairing } from '../src/pairing.mjs';
 
 const token = 'test-token-no-production-secret';
-const appTemplatePresent = existsSync(new URL('../client/CooDock-0.6.0-beta.1-companion-debug.apk', import.meta.url));
 const input = (id, device = 'phone-a', text = '你好，手机原文') => ({ id, device_id: device, text, created_at: '2026-10-28T01:00:00+08:00' });
 
 test('authenticated phone chunk route reports pending then verifiable bounded JSON', async t => {
@@ -29,9 +29,9 @@ test('authenticated phone chunk route reports pending then verifiable bounded JS
   assert.equal(Buffer.from(last.body.data,'base64').length,7);
 });
 function fakeHost() {
-  const events = [];
+  const events = [], triggers = [];
   return {
-    events, attempts: 0, fail: false,
+    events, triggers, attempts: 0, fail: false,
     store: {
       latestCursor: () => events.at(-1)?.cursor ?? 0,
       range: q => events.filter(e => (q.source === undefined || e.source === q.source) && (q.senderKey === undefined || e.senderKey === q.senderKey)
@@ -40,7 +40,7 @@ function fakeHost() {
     async pushEvent(event, options) {
       this.attempts++;
       if (this.fail) throw new Error('simulated-disk-error');
-      assert.equal(options.trigger, event.type === 'coo_mobile.pet_touch' ? 'piggyback' : 'flush');
+      triggers.push(options.trigger);
       const saved = { ...event, cursor: events.length + 1 };
       events.push(saved); return saved;
     },
@@ -140,6 +140,7 @@ test('authenticated durable intake, duplicate retry and explicit delivery transi
   assert.equal(host.events.length, 1);
   assert.equal(host.events[0].origin, 'external');
   assert.equal(host.events[0].senderKey, 'msg-a');
+  assert.deepEqual(host.triggers, ['interrupt']);
   assert.match(host.events[0].text, /你好，手机原文/);
   assert.equal((await request('/v1/messages', input('msg-a'))).body.state, 'accepted', 'host queue is not delivered');
   assert.equal((await request('/v1/messages', input('msg-a', 'phone-a', 'changed'))).status, 409);
@@ -187,7 +188,7 @@ test('iOS pairing is local to the host, temporary, and can be redeemed only once
   await assert.rejects(() => world.handle({ method: 'GET', url: '/_coo/ios-pair', socket: { remoteAddress: '192.168.1.8', localAddress: '192.168.1.2' } }, {}), /LOCAL_PAIRING_ONLY/);
 });
 
-test('one World presents both client paths and the unsigned iOS test package locally', async t => {
+test('one World presents both client paths and the unsigned iOS test package locally', needsClients(companion, iosSource, iosUnsigned), async t => {
   const { world } = await fixture(t);
   const origin = `http://127.0.0.1:${world.address().port}`;
   const links = world.webUi().links;
@@ -197,6 +198,16 @@ test('one World presents both client paths and the unsigned iOS test package loc
   assert.match(ios?.label ?? '', /iOS.*IPA.*未签名/);
   assert.equal((await fetch(android.href)).status, 200, 'the World card Android link downloads a package');
   assert.equal((await fetch(ios.href)).status, 200, 'the World card iOS link downloads a package');
+  for (const [route, file] of [['/_coo/ios-source.zip', iosSource], ['/_coo/ios-unsigned.ipa', iosUnsigned]]) {
+    const response = await fetch(origin + route);
+    assert.equal(response.status, 200, route);
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), readFileSync(file));
+  }
+});
+
+test('local device panel and setup guides work without downloading optional apps', async t => {
+  const { world } = await fixture(t);
+  const origin = `http://127.0.0.1:${world.address().port}`;
   const panel = await fetch(`${origin}/_coo/devices`);
   assert.equal(panel.status, 200);
   const html = await panel.text();
@@ -207,13 +218,13 @@ test('one World presents both client paths and the unsigned iOS test package loc
   for (const [route, file] of [
     ['/_coo/android-guide', 'Android-Guide.html'],
     ['/_coo/ios-guide', 'iOS-Guide.html'],
-    ['/_coo/ios-source.zip', 'MilkCoo-iOS-0.2.2-source.zip'],
     ['/_coo/ios-altstore-guide', 'iOS-AltStore-Guide.html'],
-    ['/_coo/ios-unsigned.ipa', 'MilkCoo-unsigned-0.2.2.ipa'],
   ]) {
     const response = await fetch(origin + route);
     assert.equal(response.status, 200, route);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), readFileSync(new URL('../client/' + file, import.meta.url)));
+  }
+  for (const route of ['/_coo/android-guide', '/_coo/ios-guide', '/_coo/ios-altstore-guide', '/_coo/ios-source.zip', '/_coo/ios-unsigned.ipa']) {
     await assert.rejects(() => world.handle({ method: 'GET', url: route, socket: { remoteAddress: '192.168.1.8', localAddress: '192.168.1.2' } }, {}), /LOCAL_CLIENT_PANEL_ONLY/);
   }
   await assert.rejects(() => world.handle({ method: 'GET', url: '/_coo/devices', socket: { remoteAddress: '192.168.1.8', localAddress: '192.168.1.2' } }, {}), /LOCAL_CLIENT_PANEL_ONLY/);
@@ -265,6 +276,7 @@ test('screen frames stay on demand unless the owner enables proactive viewing an
   await request('/v1/screen', { ...frame, session_id: 'second-session', proactive: true });
   assert.equal(host.events.length, 1);
   assert.equal(host.events[0].type, 'coo_mobile.screen');
+  assert.deepEqual(host.triggers, ['flush']);
   const peek = await request('/v1/screen', { ...frame, session_id: 'second-session', proactive: false, peek: true });
   assert.equal(peek.body.peek_queued, true); await flush();
   assert.equal(host.events.length, 2);
@@ -407,7 +419,7 @@ test('World prompt document includes the API 6 description field', () => {
   assert.deepEqual(manifest.tools.map(tool => tool.name), ['coodock_use']);
 });
 
-test('auto-generated connection secret survives World restart and personalized APK is local-only', { skip: !appTemplatePresent }, async t => {
+test('auto-generated connection secret survives World restart and personalized APK is local-only', needsClients(companion, workbench), async t => {
   const { world, host, context } = await fixture(t);
   await world.stop();
   let saved = '', writes = 0;
@@ -422,7 +434,7 @@ test('auto-generated connection secret survives World restart and personalized A
     assert.equal(response.headers.get('content-disposition'), `attachment; filename="CooDock${variant}-personal.apk"`);
     const apk = Buffer.from(await response.arrayBuffer());
     assert.ok(apk.includes(Buffer.from(saved)), 'only the private instance APK receives the secret');
-    const generic = readFileSync(new URL(`../client/Coo-Mobile-0.6.0-dev.2${variant}-debug.apk`, import.meta.url));
+    const generic = readFileSync(variant ? workbench : companion);
     assert.ok(!generic.includes(Buffer.from(saved)));
   }
   await assert.rejects(() => world.handle({ method: 'GET', url: '/_coo/install.apk', socket: { remoteAddress: '192.168.1.8' } }, {}), /LOCAL_DOWNLOAD_ONLY/);
@@ -431,8 +443,8 @@ test('auto-generated connection secret survives World restart and personalized A
   assert.equal(writes, 1); assert.equal(saved, original);
 });
 
-test('APK connection payload replaces previous payload without changing original template', { skip: !appTemplatePresent }, () => {
-  const template = readFileSync(new URL('../client/CooDock-0.6.0-beta.1-companion-debug.apk', import.meta.url));
+test('APK connection payload replaces previous payload without changing original template', needsClients(companion), () => {
+  const template = readFileSync(companion);
   const first = addBootstrap(template, { endpoint: 'http://192.168.2.3:7800', token: 'first-secret' });
   const second = addBootstrap(first, { endpoint: 'http://192.168.2.4:7800', token: 'second-secret' });
   assert.ok(first.includes(Buffer.from('first-secret')));
@@ -442,7 +454,7 @@ test('APK connection payload replaces previous payload without changing original
   assert.throws(() => addBootstrap(Buffer.from('not-apk'), {}), /APK_EOCD_NOT_FOUND/);
 });
 
-test('public APK requires the local form, binds the submitted key and embeds only relay setup', { skip: !appTemplatePresent }, async t => {
+test('public APK requires the local form, binds the submitted key and embeds only relay setup', needsClients(companion), async t => {
   const { world } = await fixture(t);
   const origin = `http://127.0.0.1:${world.address().port}`;
   const key = `mck_${'x'.repeat(43)}`;
@@ -525,14 +537,35 @@ test('World library is explicitly partial and the undocumented market route is n
   assert.equal(market.status, 503); assert.match(market.body.error, /电脑 Coo/);
 });
 
-test('phone touch is durable and joins the shared event stream without a new model call', async t => {
+test('default touch aggregation precedes the next message and uses the configured wake policy', async t => {
+  const { request, host, context, flush, world } = await fixture(t);
+  context.cfg.interruptOnUserMessage = false;
+  const touch = { id: 'aggregate-1', device_id: 'phone-a', kind: 'pet', created_at: '2026-10-28T01:00:00+08:00' };
+  for (const id of ['aggregate-1', 'aggregate-2']) {
+    assert.equal((await request('/v1/pet/touch', { ...touch, id })).status, 201);
+    assert.equal(world.store.get(id).delivery_state, 'delivered');
+  }
+  assert.equal((await request('/v1/pet/touch', touch)).status, 200);
+  assert.equal(host.events.length, 0);
+  await request('/v1/messages', input('after-touch'));
+  await flush();
+  assert.deepEqual(host.events.map(event => event.type), ['coo_mobile.pet_touch', 'coo_mobile.message']);
+  assert.deepEqual(host.triggers, ['piggyback', 'flush']);
+  assert.deepEqual(host.events[0].meta, { device_id: 'phone-a', count: 2, summary: true });
+  assert.equal(host.events[0].wakeOnRestart, false);
+  assert.equal(host.events[1].senderKey, 'after-touch');
+});
+
+test('with aggregation disabled each phone touch is durable and does not wake the model', async t => {
   const { request, host, flush, world } = await fixture(t);
+  world.context.cfg.petTouchWindowMs = 0;
   const touch = { id: 'touch-1', device_id: 'phone-a', kind: 'pet', created_at: '2026-10-28T01:00:00+08:00' };
   assert.equal((await request('/v1/pet/touch', touch)).status, 201);
   await flush();
   assert.equal(host.events.length, 1);
   assert.equal(host.events[0].type, 'coo_mobile.pet_touch');
   assert.equal(host.events[0].meta.touch, 'pet');
+  assert.deepEqual(host.triggers, ['piggyback']);
   assert.equal((await request('/v1/pet/touch', touch)).status, 200);
   await flush(); assert.equal(host.events.length, 1);
   assert.equal((await request('/v1/pet/touch', { ...touch, kind: 'invented' })).status, 400);

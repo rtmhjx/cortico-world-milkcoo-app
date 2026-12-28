@@ -1,8 +1,8 @@
-// Connection alias only. Persisted issuer/subjects and custom issuers remain unchanged.
+// Use the public identity issuer for both the browser and server-side TLS requests.
 export function ffaTransport(value) {
-  const u = new URL(value);
-  if (!u.username && !u.password && u.origin === 'https://ffahub.net') {
-    u.hostname = '8.148.13.225'; u.port = '8443';
+  const url = new URL(value);
+  if (url.origin !== 'https://ffahub.net' || url.username || url.password) {
+    throw new TypeError('Unexpected FFAHub authorization origin');
   }
-  return u.href;
+  return url.href;
 }

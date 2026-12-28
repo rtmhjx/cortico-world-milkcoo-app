@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
+import { existsSync } from 'node:fs';
+import { Readable } from 'node:stream';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
@@ -10,11 +12,15 @@ import { createInterface } from 'node:readline';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { ffaTransport } from '../src/ffa-transport.mjs';
 import { CooDockCloudChannel } from '../src/dock-channel.mjs';
 import { CooDockStarpostLan, STARPOST_LAN } from '../src/starpost-lan.mjs';
 import { TinaMobileWorld } from '../src/world.mjs';
 
 const relay = fileURLToPath(new URL('../../paid-relay/', import.meta.url));
+const privateRelay = process.env.COODOCK_OFFLINE_TEST === '1' ? 'Offline mode excludes upstream paid-relay Python integration'
+  : ['test_dock_channel.py', 'access_keys.py', 'relay_server.py'].every(file => existsSync(join(relay, file)))
+  ? false : 'Optional upstream paid-relay Python fixture is absent';
 const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const botId = '12345';
 const phoneToken = 'synthetic-host-phone';
@@ -158,7 +164,7 @@ async function setup(t, status) {
     phone: (action, body) => cloudCall(upstream.cloud, action, body) };
 }
 
-test('host login, real Python relay, LAN deployment handshake and complete phone RPCs', { timeout: 35_000 }, async t => {
+test('host login, real Python relay, LAN deployment handshake and complete phone RPCs', { timeout: 35_000, skip: privateRelay }, async t => {
   const { world, lan, deploymentInfo, panel, phone, local, events } = await setup(t, 'ready');
   assert.equal((await panel('status', {}, 'bad-nonce')).status, 403);
   assert.equal((await phone('session')).body.state, 'runtime_offline');
@@ -227,14 +233,14 @@ test('host login, real Python relay, LAN deployment handshake and complete phone
   assert.ok(world.publicRelay);
 });
 
-test('proof login works with host login disabled, persists the scoped credential and revokes on logout', { timeout: 30_000 }, async t => {
+test('proof login works with host login disabled, persists the scoped credential and revokes on logout', { timeout: 30_000, skip: privateRelay }, async t => {
   const { world, lan, panel, deploymentInfo, values, phone, cloud } = await setup(t, 'host_login_disabled');
   await lan.setStarpostDeployment(deploymentInfo);
   assert.equal((await phone('session')).body.ready, false);
   const claim = await panel('beginProof');
   assert.equal(claim.status, 200);
   const link = new URL(claim.body.authorizationUrl);
-  assert.equal(link.origin, 'https://8.148.13.225:8443');
+  assert.equal(link.origin, 'https://ffahub.net');
   assert.equal(link.searchParams.get('grant'), 'coodock');
   assert.equal(link.searchParams.get('scope'), 'login');
   assert.equal(link.searchParams.get('installationId'), deploymentInfo.installationId);
@@ -261,4 +267,91 @@ test('proof login works with host login disabled, persists the scoped credential
   status = (await panel('status')).body.cloud;
   assert.equal(status.state, 'login_required');
   assert.ok(!JSON.stringify(status).includes(stored.token));
+});
+
+test('CooDock browser and transport use the same public FFAHub login URL offline', () => {
+  const now = 1_800_000_000_000;
+  const deployment = { botId, installationId: 'offline-pc', routeEpoch: 1, expiresAt: now + 60_000 };
+  const channel = new CooDockCloudChannel({ botDir: 'fixture', deployment }, { cfg: {} }, null, {
+    origin: 'https://relay.example.test', clock: () => now,
+    fetcher: () => assert.fail('Building a login URL must not send requests'),
+  });
+  const claim = channel.proofLink();
+  const link = new URL(claim.authorizationUrl);
+  assert.equal(link.origin, 'https://ffahub.net');
+  assert.equal(link.searchParams.get('grant'), 'coodock');
+  assert.equal(link.searchParams.get('scope'), 'login');
+  assert.equal(link.searchParams.get('installationId'), deployment.installationId);
+  assert.equal(link.searchParams.get('deviceId'), claim.deviceId);
+  assert.equal(ffaTransport(claim.authorizationUrl), link.href);
+  assert.throws(() => ffaTransport('https://unrelated.example.test/'), TypeError);
+  deployment.expiresAt = now;
+  assert.throws(() => channel.proofLink(), { status: 409 });
+});
+
+test('offline cloud channel delivers a stored media chunk and releases its lease', { timeout: 8000 }, async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'coodock-channel-'));
+  const lan = new CooDockStarpostLan({}, dir, dir);
+  const origin = 'https://relay.example.test';
+  const installationId = 'offline-pc';
+  const expiresAt = Date.now() + 300_000;
+  lan.setStarpostDeployment({ botId, installationId, routeEpoch: 3, expiresAt });
+  // Simulate a machine with no eligible LAN interface. Media storage and relay
+  // dispatch are the real public implementation, using only a temporary folder.
+  t.mock.method(lan, 'prepare', () => null);
+  const account = {
+    async refresh() { return { serviceStatus: 'ready' }; },
+    serviceSession() { return { audience: 'coodock', scope: 'login', subject: 'fixture-user', accessToken: pcToken, expiresAt }; },
+  };
+  const bytes = Buffer.from('CooDock offline fixture');
+  const sha = createHash('sha256').update(bytes).digest('hex');
+  const leaseId = 'fixture-lease';
+  const actions = [];
+  const receipts = [];
+  const fetcher = async (url, options) => {
+    const action = url.slice((origin + '/dock/v1/channel/').length);
+    const input = JSON.parse(options.body);
+    actions.push({ action, url, input, method: options.method });
+    if (action === 'connect') return Response.json({ leaseId, botId, ownerSubject: 'fixture-user' });
+    if (action === 'poll') {
+      if (receipts.length) {
+        return new Promise((_, reject) => {
+          if (options.signal.aborted) reject(options.signal.reason);
+          else options.signal.addEventListener('abort', () => reject(options.signal.reason), { once: true });
+        });
+      }
+      return Response.json({ leaseId, items: [
+        { requestId: 'fixture-request', method: 'GET', path: '/v1/owner/media/' + sha + '?offset=0' },
+      ] });
+    }
+    if (action === 'complete') receipts.push(input);
+    return Response.json({ ok: true });
+  };
+  const channel = new CooDockCloudChannel(lan, { cfg: {} }, account, { origin, fetcher });
+  t.after(async () => {
+    await channel.stop();
+    await lan.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+  await lan.write(botId, installationId, Readable.from([bytes]), bytes.length, 'application/octet-stream', sha);
+  channel.start();
+  await until(() => receipts.length, count => count === 1);
+  assert.equal(channel.status().state, 'online');
+  await channel.stop();
+  assert.equal(channel.status().state, 'stopped');
+  assert.equal(actions[0].action, 'connect');
+  assert.equal(actions[0].input.installationId, installationId);
+  assert.equal(actions[0].input.lanDirect, null);
+  assert.ok(actions.some(item => item.action === 'poll'));
+  assert.equal(actions.at(-1).action, 'disconnect');
+  assert.deepEqual(actions.at(-1).input, { botId, leaseId });
+  for (const item of actions) {
+    assert.equal(item.url, origin + '/dock/v1/channel/' + item.action);
+    assert.equal(item.method, 'POST');
+  }
+  assert.equal(receipts.length, 1);
+  assert.equal(receipts[0].leaseId, leaseId);
+  assert.equal(receipts[0].requestId, 'fixture-request');
+  assert.equal(receipts[0].status, 200);
+  assert.deepEqual(Buffer.from(receipts[0].body.data, 'base64'), bytes);
 });
