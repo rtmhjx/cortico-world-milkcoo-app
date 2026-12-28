@@ -111,6 +111,12 @@ World 数据库位于此部署的 `dataDir/mobile.sqlite`（含 WAL），保存�
 
 “模型”页通过已连接的 Coo 控制台选择模型与思考强度，手机不接收模型 API Key；Coo 的 World 页面同时提供电脑端快捷面板和原生“模型连接”入口。两端修改的是同一套 Coo 设置，电脑读屏也可从快捷面板或手机开启。该设置可能影响使用同一模型连接的其他窗口，已发出的请求不改变。多开 Coo 时应先检查此 World 的控制台端口；控制台本身需要身份验证时，手机入口会提示不可用，不会绕过原有登录。
 
+## FFA Hub 运行端配对候选
+
+此分支保留 0.6.0-beta.1 的宿主账号和独立登录流程。「FFA Hub · 配对运行端」是 [PR #1](https://github.com/rtmhjx/cortico-world-milkcoo-app/pull/1) 提出的另一项操作，只在本地面板由用户发起，用于把安装实例连接到指定运行端。普通手机连接和现有账号入口无需重新配置。World 端使用公开域名 `https://ffahub.net`。
+
+[接入说明](integrations/ffa/README.md)中的 Android 与 iOS 补丁以提案注明的旧版客户端工程为基线，未合入当前客户端。此分支只验证了模拟服务和本机回环场景。
+
 ## 独立仓库验证
 
 使用 Node.js 24 运行 `npm run check` 和 `npm test`。在独立检出中用 `npm run test:offline` 可将网络访问限制在测试进程本身的回环监听器。默认测试使用合成数据、临时 SQLite 和本地假宿主，覆盖消息的 `interrupt` 触发、旧版数据隔离、Android 请求格式和内置适配器的文件摘要。回归样本和 FFAHub 地址策略与 [Tina 同版本实现](https://github.com/rtmhjx/tina-self-evolution/tree/fb4555eee9f7e5a7b253afe60b6b2406668155b0/packages/cortico-world-milkcoo-app) 对齐。浏览器和服务端都保留 `https://ffahub.net` 的域名。
