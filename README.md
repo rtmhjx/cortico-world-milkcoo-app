@@ -1,5 +1,9 @@
 # 移动前端coodock
 
+[许可范围](LICENSING.md) · [rtmhjx CLA](CLA.md) · [贡献流程](CONTRIBUTING.md)
+
+**cortico-world-milkcoo-app 0.6.0-beta.2** · [AGPL-3.0-only](./LICENSE) 允许合规商用。权属完整的新增部分可[另签商业许可](./LICENSES/LicenseRef-rtmhjx-Commercial.txt)。0.6.0-beta.1 及更早已按 [MIT](./LICENSES/MIT.txt) 发布的内容保留原许可。
+
 > 2026-11-14 表情存储修复：表情图片与索引仅写入本 World 的 `milkcoo_app/stickers/`。不自动发现、读取或改写 QQ 等其他 World 的表情目录。兼容读取 CooDock 自己旧的 `milkcoo_app/sticker-index.json`，只保留图片实际存在于自己目录的条目；旧索引不改写。其他 World 的表情需由使用者先显式导出，再通过手机表情上传导入 CooDock。此前已写进其他 World 的文件不自动回滚或删除。
 
 
@@ -133,7 +137,7 @@ node ../Cortico/node_modules/vitest/vitest.mjs run --config test/vitest.api6.con
 
 `npm test` 运行本地临时目录和假宿主协议测试，不连接真实模型。0.3.5 已在目标手机上验证桌面及普通应用悬浮、触碰回传和跨 World 事件同步。此安装包为本地 debug 签名候选，不是应用商店正式包；新版本的实际权限、画面传输和端上行为须分别核验。
 
-MIT；不包含 Coo/Coopanion 的人物、贴图或 AGPL 代码。
+旧版本的 MIT 权利继续有效。角色、贴图和外部客户端沿用各自许可。
 # 可选跨网组件 EasyTier（试验入口）
 
 手机连接页中“跨网连接与组件”提供可选的 EasyTier 2.6.4 官方 Windows x64 安装程序和 Android arm64 APK 下载。点击明确下载按钮后，文件先进入 World 数据目录的 `easytier-downloads`，以固定的 GitHub 官方发布资产 SHA-256 和字节长度校验，校验成功才成为正式文件；已存在且校验不一致的同名文件不会被覆盖。下载不会安装、运行、创建虚拟网络或配置密钥。原局域网通道独立运行。
