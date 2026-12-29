@@ -36,7 +36,11 @@ test('World vendored generic source matches standalone package byte-for-byte', {
   const root = new URL('../src/vendor/coodock-auth-adapter/', import.meta.url);
   const manifest = JSON.parse(readFileSync(new URL('UPSTREAM.json', root), 'utf8'));
   for (const entry of manifest.files) {
-    const original = readFileSync(new URL(`../../${entry.source}`, import.meta.url));
-    assert.deepEqual(readFileSync(new URL(entry.file, root)), original, entry.file);
+    // Support both the original MIT checkout and later checkouts retaining its notice.
+    const mit = new URL('LICENSES/MIT.txt', upstream);
+    const source = entry.source === 'auth-adapter/LICENSE' && existsSync(mit)
+      ? mit : new URL(`../../${entry.source}`, import.meta.url);
+    const original = readFileSync(source);
+    assert.ok(readFileSync(new URL(entry.file, root)).equals(original), entry.file + ' differs from the pinned source');
   }
 });
