@@ -1,9 +1,9 @@
 {
   "name": "cortico-world-milkcoo-app",
-  "version": "0.6.0-beta.1",
+  "version": "0.6.0-beta.2",
   "type": "module",
-  "description": "移动前端coodock：Coo / Cortico 的移动端与原生工作台后端（0.6.0-beta.1），支持主机直连、公网中转、世界聊天、多 Agent 切换与共享表情包库。",
-  "license": "MIT",
+  "description": "移动前端coodock：Coo / Cortico 的移动端与原生工作台后端（0.6.0-beta.2），支持主机直连、公网中转、世界聊天、多 Agent 切换与共享表情包库。",
+  "license": "(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)",
   "keywords": [
     "cortico-world",
     "coodock",
@@ -62,7 +62,12 @@
     "CHANGELOG.md",
     "assets/icon.png",
     "ECOSYSTEM-AUTH-INTERFACE.md",
-    "docs/service-frontends"
+    "docs/service-frontends",
+    "LICENSES",
+    "LICENSING.md",
+    "CLA.md",
+    "CONTRIBUTING.md",
+    "licensing.json"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
