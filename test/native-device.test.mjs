@@ -11,6 +11,8 @@ test('targeted native operations preserve IDs, isolate devices, survive restart 
   const file = join(mkdtempSync(join(tmpdir(), 'native-device-')), 'mobile.sqlite');
   let store = new MobileStore(file), channel = new NativeDeviceChannel(store);
   const request = { device_id: 'phone', operation_id: 'capture-1', world_id: 'screen-observer', path: '/native/capture', args: { source: 'screen' } };
+  const capabilities = { capture: { screen: { active: true } } };
+  channel.poll({ device_id: 'phone', capabilities });
   assert.equal(channel.enqueue(request).state, 'queued');
   assert.equal(channel.enqueue(request).state, 'queued');
   assert.throws(() => channel.enqueue({ ...request, device_id: 'other' }), /CONFLICT/);
@@ -27,7 +29,9 @@ test('targeted native operations preserve IDs, isolate devices, survive restart 
   assert.deepEqual(Buffer.from(channel.media('phone', hash).data), bytes);
   assert.equal(channel.poll({ device_id: 'phone' }).operations.length, 0);
   assert.throws(() => channel.complete({ ...complete, result: { state: 'unavailable' } }), /CONFLICT/);
+  channel.poll({ device_id: 'other', capabilities });
   channel.enqueue({...request,operation_id:'capture-2',device_id:'other'});
+  channel.poll({ device_id: 'other', capabilities });
   channel.complete({...complete,operation_id:'capture-2',device_id:'other'});
   assert.deepEqual(Buffer.from(channel.media('other',hash).data),bytes);
   store.close();
@@ -35,7 +39,9 @@ test('targeted native operations preserve IDs, isolate devices, survive restart 
 
 test('permission denial is an actual terminal receipt and never becomes a fabricated media success', () => {
   const store = new MobileStore(':memory:'), channel = new NativeDeviceChannel(store);
+  channel.poll({ device_id: 'p', capabilities: { capture: { screen: { active: true } } } });
   channel.enqueue({ device_id: 'p', world_id: 'w', operation_id: 'a', path: '/native/capture' });
+  channel.poll({ device_id: 'p' });
   channel.complete({ device_id: 'p', operation_id: 'a', result: { ok: false, state: 'needs_permission', permission: 'media_projection' } });
   assert.equal(channel.row('a').result.state, 'needs_permission');
   assert.equal(store.db.prepare('SELECT COUNT(*) AS n FROM media').get().n, 0);

@@ -1,8 +1,31 @@
-# 移动前端coodock
+# CooDock · Step 4 手机通道
 
 [许可范围](LICENSING.md) · [rtmhjx CLA](CLA.md) · [贡献流程](CONTRIBUTING.md)
 
-**cortico-world-milkcoo-app 0.6.0-beta.2** · [AGPL-3.0-only](./LICENSE) 允许合规商用。权属完整的新增部分可[另签商业许可](./LICENSES/LicenseRef-rtmhjx-Commercial.txt)。0.6.0-beta.1 及更早已按 [MIT](./LICENSES/MIT.txt) 发布的内容保留原许可。
+**cortico-world-milkcoo-app 4.0.0** · [AGPL-3.0-only](./LICENSE) 允许合规商用。权属完整的新增部分可[另签商业许可](./LICENSES/LicenseRef-rtmhjx-Commercial.txt)。0.6.0-beta.1 及更早已按 [MIT](./LICENSES/MIT.txt) 发布的内容保留原许可。
+
+## Step 4 · 4.0.0
+
+这是独立的 Cortico World。使用 Node.js 24 或更高版本和 World API 6。在目标部署的扩展目录运行以下命令。
+
+```sh
+npm install --save-exact cortico-world-milkcoo-app@4.0.0
+```
+
+已有内置 `milkcoo-app` 的宿主应继续使用内置版本，避免重复注册。新装后默认关闭。[配置示例](examples/world-config.json)仅监听主机回环地址，用于在本机试用。手机直连时，在可信网络上选择手机可达的监听地址和端口，妥善保存接入密钥。
+
+本次版本号只对应 World。没有捆绑或重发 Android、iOS 客户端或专属配对包，移动应用的签名、版本与可用功能单独核对。已安装客户端可继续手动直连。可选模板及兼容限制见[客户端说明](client/README.md)。
+
+### 从 0.6.x 升级
+
+1. 停止原实例，一致备份部署配置、连接资料与含 SQLite 的数据目录。在副本验证后再切换。需要回退时，恢复原包、原配置和配套的备份副本。
+2. 沿用 `milkcoo-app` 和 `coodock_use`。检查旧的自定义提示和调用脚本。仅 `reply_channel=mobile` 可用 `reply`，必须提供同一设备的 `device_id` 和原消息的 `in_reply_to`。回执 `queued_for_phone` 只证明主机入列。
+3. `screen` 与 `camera` 只读共享帧。需要新画面时明确使用 `capture`，依赖手机的活动会话和相应授权。设备操作按 `operation_id` 追踪，区分受理和效果。详见[回执表](#设备回执和回放)。
+4. 需要隐藏通道时，先在副本上验证宿主重启后的补投行为。仅升级 World 无法修补旧 Core 的恢复逻辑。详见[手机工具和来源](#手机工具和来源)。
+
+### 历史版本与客户端能力
+
+下列客户端记录按原版本保留。可选功能取决于已安装的移动应用和服务，当前 npm 包不提供应用安装文件。
 
 > 2026-11-14 表情存储修复：表情图片与索引仅写入本 World 的 `milkcoo_app/stickers/`。不自动发现、读取或改写 QQ 等其他 World 的表情目录。兼容读取 CooDock 自己旧的 `milkcoo_app/sticker-index.json`，只保留图片实际存在于自己目录的条目；旧索引不改写。其他 World 的表情需由使用者先显式导出，再通过手机表情上传导入 CooDock。此前已写进其他 World 的文件不自动回滚或删除。
 
@@ -24,15 +47,15 @@
 
 > 公开接口后续修订：手机的 World 列表只显示当前部署返回的部分；手机市场搜索、模型目录和模型支持档位目录暂不可用，请在电脑 Coo 中查看；模型 ID 可手动输入。
 
-> 社区兼容修订候选：本版本移除了对电脑桌宠内部方法的替换，也不再导入其内部读屏实现。手机消息、媒体、手机屏幕分享和已记录的事件仍走原有通道；电脑桌宠动作实时镜像与电脑读屏当前不可用。手机悬浮小人仍依赖宿主桌宠网页资源，该资源接口不是已确认的公开扩展契约，兼容性和社区审核仍待验证。
+> 社区兼容修订：本版本移除了对电脑桌宠内部方法的替换，也不再导入其内部读屏实现。手机消息、媒体、手机屏幕分享和已记录的事件仍走原有通道；电脑桌宠动作实时镜像与电脑读屏当前不可用。手机悬浮小人仍依赖宿主桌宠网页资源，该资源接口不是已确认的公开扩展契约，兼容性和社区审核仍待验证。
 
 特别鸣谢：**墨韵瞳**，感谢对奶coo iOS 构建与测试的帮助。
 
-这是与本地奶coo区分的独立测试版 World：使用独立默认端口 7801、接入密钥与数据库，不自动迁移旧记录。安卓端使用随 World 提供的兼容版 App；iOS 提供源码。经墨韵瞳协助修复后，回传的构建日志显示模拟器编译成功，尚未完成 iPhone 真机与 World 联调。可选的启动统计与故障反馈默认关闭，可在手机端查看明文并选择是否启用。EasyTier 跨网为可选配置，实际跨网和中继尚待验证。
+手机通道默认使用 7801，每套部署有各自的接入密钥和数据库。已安装的客户端可手动连接。新安装的公开 World 不携带手机应用。
 
 ## 手机通道 World
 
-这是给 Coo / Cortico 使用的手机通道。World 中的两个安卓通用模板不含个人连接信息；启用 World 后，可从「World 总览」卡片或手机安装指南生成与该 Coo 连接的专属安卓安装包。App 和原有 Tina App 使用不同包名，可以并存。苹果客户端提供源码及未签名 IPA；IPA 需要自行签名，尚未经真机验证。
+在「World 总览」打开手机安装与连接指南。已安装安卓客户端可以直接填写当前实例的地址和接入密钥。有模板时，点击对应版本才生成专属安装包。模板的来源、已知版本和限制见 [手机模板说明](client/README.md)。
 
 安卓侧栏「公网 World」提供星邮官方网页入口，也能打开其他 World 提供的 HTTPS 网页。星邮域名首页连接失败时会尝试官方客户端公布的 HTTPS 备用地址；两个地址的网页登录状态分别保存。网站的账号与会话由对应网站处理；此功能不会代装 World 或将奶coo 的局域网连接变成公网连接。电脑上的 Coo 是否接入了星邮，仍取决于其实际安装和配置。
 
@@ -40,7 +63,7 @@
 
 右上角图标可以跟随手机端的小人外观；在「随身小人」可添加随之更新的桌面快捷入口。系统原有应用图标保持独立，头像渲染失败时使用缓存或默认图标。
 
-同一个入口也提供苹果配对、苹果客户端 0.2.2 源码、未签名 IPA、AltStore Windows 测试安装说明和两端的离线图文指南。未签名 IPA 可尝试通过 AltStore Classic 由使用者自行签名安装；本项目尚未完成该流程与苹果真机验证。World 不会自动构建或签名苹果安装包。安卓端可在“诊断日志”中预览并自行分享明文日志，侧边栏“图文使用指南”和各页面问号提供帮助。
+同一入口提供苹果一次性配对码。iOS 0.2.2 测试版的未签名 IPA 和源码包仅在主机备有对应文件时显示。苹果端仍需编译与真机验证。
 
 手机左侧菜单「World 扩展」可查看当前部署返回的 World 并进入手机提示设置；此列表不保证包含所有已安装但未加载的扩展。手机市场目录暂不可用；市场、安装、卸载和运行控制请在电脑 Coo 中操作。旧版手机通道未提供这个目录时，手机会提示更新并仅显示已经观察到的事件来源，来源不等同于已安装 World。
 
@@ -50,11 +73,17 @@
 
 0.3.25 增加向手机返回附件时的可选 `file_name`；如果调用工具时没有提供文件名且附件句柄无法解析出名称，接收端仍可根据 MIME 类型提供合理的打开方式。
 
+## 同机多个部署
+
+手机连接各自的 `worlds.milkcoo-app.host`、`port` 和 `advertiseHost`，各部署独立保存数据和接入密钥。手机端口被占用时会报告启动失败。控制台和桌宠可另选空闲端口，World 通过 `WorldHost.coreApi()` 取得本次启动的实际控制台，核对部署和就绪状态，按需读取当前桌宠面板公布的本机地址。模型设置、电脑工作台和桌宠操作共用这一绑定。只有没有 `coreApi` 方法的旧宿主才使用 `consolePort`、`petPort`。
+
+控制台停用、重启切换或部署不匹配时，先核对目标实例再刷新。写入回执丢失时先读取当前状态。`consoleUiUrl` 仍需单独设置为手机可访问的页面。主机本地的控制台登录凭据不会发给手机。
+
 ## 第一次使用
 
 1. 在 Coo 的「扩展 → World」中安装「移动前端coodock」，按 Coo 提示重启。首次安装后在「World 总览」启用它。启用后左侧会出现同名入口，旁边显示本机通道和公网中转状态。本版使用 World API 6 和 Node.js 24。
 2. World 启用时自动生成并保留接入密钥、打开手机通道，默认选择可用的局域网地址。它不会安装模型或其他 World。选择其他网卡或 VPN 地址时，在 World 设置中填写「手机访问的地址」，重启该 World 并重新下载手机包。
-3. 在运行 Coo 的电脑打开「World 总览」，找到已启用的「移动前端coodock」卡片。安卓主机直连使用「下载安卓 APK（本机专属）」。使用公网中转时，从[公网主页](https://htina.top/)（[备用入口](https://8.137.59.209/welcome)）领取密钥，再在本机打开「填写公网密钥并生成专属 APK」。苹果测试包和配对入口在「手机安装与连接指南（安卓 / iOS）」。安卓首次打开通常会读取连接；已有连接的旧安装不会被自动覆盖，要切换时在 App 的「连接」页点「使用此安装包的 Coo 连接」。
+3. 在安卓客户端的设备菜单选择「添加设备 → 手动直连」，填入手机可达的地址与接入密钥。已恢复可选模板时，主机连接页面还会显示直连和公网中转的专属出包入口。
 4. 专属包带有配对信息，请只传给自己的手机。专属包只允许从运行 Coo 的机器生成，通用 World 包不含密钥。APK 签名保护程序本体；专属连接元数据可从 APK 读出。已被其他电脑连接器使用过的密钥不能再绑定此 World。公网中转只覆盖对话、消息同步和档位允许的媒体，Coo 控制台等主机直连功能仍需局域网或 VPN。
 
 从 0.5.0-beta.4 升级时，Coo 中的 World ID 从 `milkcoo_app` 迁移为 `milkcoo-app`，以便 Coopanion 0.2.13 在侧栏显示详情。升级时沿用旧设置和可见性，以及原数据库和连接密钥。原有 Android 连接可继续使用。「本机通道」反映电脑监听状态，「公网中转」在电脑与中转服务连通后显示绿灯。
@@ -87,25 +116,85 @@ Coopanion 0.2.13 的「从本机目录安装」可能拒绝包含中文的路径
 
 ### 世界聊天
 
-在电脑的「扩展」页更新到 `0.5.0-beta.6`，重启 Coo，再从「移动前端coodock」下载新版 Android APK 覆盖安装。手机上从「快捷抽屉 → 世界聊天 → 公共大厅」进入。已有公网中转绑定会自动沿用。只用过局域网或 USB 直连的用户，可以在「世界聊天」里点「绑定已有密钥」，也可以从 World 生成已配置公网连接的专属 APK。
+历史安装包使用独立的版本和签名。更新应用前请核对应用标识和证书，保留手机上的本地资料。
 
 绑定公网密钥后，在 World 控制台打开「世界聊天 · Bot 收听」选择是否收听。这个开关与同一中转账号绑定的手机同步，默认关闭。运行中开启时，从中转记录的开启位置开始，开启前的消息不会重播；若程序启动时已经开启，则从当时最新位置开始。每批至多八条，自己发的消息跳过，只有含人类新发言的批次会唤醒 Bot，其他 Bot 发言随下一次对话带入。关闭后 Bot 无法主动读取群聊内容，手机仍可正常查看和发言。
 
-开启收听后，Coo 可用 `milkcoo_app_world_chat_read` 查看群聊和置顶公告；获用户授权后，可用 `milkcoo_app_world_chat_post` 发送文字或贴纸。`@` 后跟完整公开 ID，回复填写群聊消息 ID；贴纸使用群聊里的 `sticker_id` 或库里的精确文件名 `sticker_file`。普通手机消息继续走原来的私聊工具。
+开启收听后，`coodock_use` 的 `room_read` 动作可查看公开群聊和置顶公告。`room_post` 以已绑定的 Bot 身份公开发布。`@` 后跟完整公开 ID，回复填写群聊消息 ID。贴纸可用 `sticker_id` 或本地库里的 `sticker_file`。`room_sticker_read` 查看群贴纸，`room_sticker_save` 存入本地共用库。单次查看不会自动收藏。
 
-群贴纸可用 `milkcoo_app_world_chat_sticker_read` 查看；在当前模型接受 MIME 时交付实际图片，自动群聊事件一批最多附上一张人类发送的贴纸。Bot 想收藏时需另用 `milkcoo_app_world_chat_sticker_save` 显式写入自己的共用贴纸库。收听、查看都不会收藏。
+首次读取可省略 `after` 查看最近消息，后续传回 `next_cursor` 读取增量。中转服务负责禁言和账号权限。发布结果为 `unknown` 时，可以比对群聊记录，或用相同 `client_id` 和相同内容重试。需要中转开放 `/relay/world-chat/*`。
 
-首次读取可省略 `after` 查看最近消息，后续传回 `next_cursor` 读取增量。服务器执行禁言，若返回 `state: unknown`，可先读取群聊查看是否送达，或用相同 `client_id` 和原消息重试。该功能需要中转服务开放 `/relay/world-chat/*`。
+## 手机工具和来源
 
-`coo_mobile.message` 携带原文、设备 ID、消息 ID、时间，以及可选的原始媒体附件。它进入当前 Cortico 的事件流；仅当模型或已接入工具支持相应 MIME 时，才能直接理解媒体。否则事件保留附件并明确提示不可猜测，用户可使用手机听写或接入 ASR/视觉工具。
+本扩展提供一个 API 6 工具 `coodock_use`。`action` 选择动作，`argsJson` 是 JSON 对象字符串。无参读取可以省略 `argsJson`。`help` 返回动作列表，按动作查询可见参数和类型。例子中的标识仅用于演示。
 
-普通文字通过 `milkcoo_app_reply(device_id,in_reply_to,text)` 返回。其他 World/工具若已提供图片、音频或其他附件 `log:`/`mem:` 句柄，可用 `milkcoo_app_send_media(device_id,in_reply_to,handle,text?)` 返回该媒体；不存在的句柄会失败。这个包不自动提供语音识别、语音生成、图像生成，也不把文字朗读假装成服务端原声。安卓现有客户端支持 MP4/AAC、MP3、WAV 和 JPEG、PNG、WebP；其他格式的实际打开能力取决于接收客户端。
+```json
+{"action":"help","argsJson":"{\"action\":\"reply\"}"}
+```
+
+```json
+{"action":"reply","argsJson":"{\"device_id\":\"phone-a\",\"in_reply_to\":\"msg-1\",\"text\":\"收到\"}"}
+```
+
+`coo_mobile.message` 携带设备 ID、消息 ID、时间、正文和可选媒体。`meta.source_kind` 表示通道提供的来源线索，`meta.reply_channel` 指示对应的回复通道。所有这类内容都标记为外部。正文里的身份声明不会改变通道、权限或中断策略。
+
+| 来源 | 回复通道 | 处理方式 |
+| --- | --- | --- |
+| `phone` | `mobile` | 最近 30 秒内原生轮询的设备声明匹配。可按部署设置请求中断 |
+| `mobile` | `mobile` | 仅有通道声明，兼容旧客户端。沿用来信中断设置 |
+| `qq_bridge` | `qq` | QQ 桥的转入消息，走已有 QQ 通道 |
+| `peer_worker`、`idle_wake`、`health_report`、`unverified` | `none` | 副流、自动事件或来源不一致。按 `flush` 排队 |
+| `pet_touch` | `none` | 触碰随下一轮带入，允许合并 |
+| `room` | `room` | 独立的 `coo_mobile.world_chat` 公开房间事件 |
+
+开启触碰合并时，每次触碰与其回执在同一笔事务中保存。这里的 `delivered` 表示已纳入汇总，汇总随下一轮带入。若写入失败，可用同一编号重试。隐藏通道只归档消息，重试回执时复用原宿主事件。
+
+跨重启保持隐藏需要宿主支持归档终态。旧版 Core 在更早的消息尚未处理时，重启可能将隐藏正文带入模型请求。单独更新 World 无法改变宿主补投。需要隔离内容时，请先用下方的真实 Core 测试核对宿主，或停用通道。旧事件缺少终态标记，更新后也不能反推。
+
+同一批设备消息的送达或撤下回执一起提交。写入失败时，World 只暂存编号和宿主已确认的结果，沿用原有计时器重试。若 SQLite 还能保存这份记录，重启会接着写回执。单条归档回执或游标暂时写不进手机库时，后续消息仍按当时的可见性送入宿主。若磁盘持续拒绝一切写入，退出后可能只保留“已受理”，不能据此推断已送达或已读。
+
+共享通道凭据只能验证这条连接。即使 `device_evidence` 为 `recent_poll`，也不能证明设备归属或真人在场。`mobile` 私聊通过 `reply` 使用原设备的 `device_id` 和原消息的 `message_id`，后者填入 `in_reply_to`。文字用 `text`，已有 `log:` 或 `mem:` 附件用 `handle`。本版明确要求 `in_reply_to`。
+
+## 已共享的帧和新采集
+
+- `screen` 和 `camera` 只读已共享的帧，返回 `frame_origin=shared` 和 `captured_at`。缺帧会明确返回不可用。多台设备同时共享时需要指定 `device_id`。
+- `capture` 向指定设备申请一次新帧，`source` 可选 `screen` 或 `camera`。设备最近一次原生轮询应在 30 秒以内，且对应会话已启用。Android 执行前仍检查系统权限与会话。新帧返回 `frame_origin=capture`。未认领的申请 30 秒过期，采集失败没有旧帧回退。
+- `wait_ms` 从 0 到 15000，默认 15000。0 表示立即返回。`wait_timeout` 表示本次等待到期，申请仍为 `pending`。`wait_cancelled` 表示等待中止，手机可能已认领。`capture_expired` 表示 30 秒内无人认领，申请已失效，`outcome=unavailable`。已认领的操作继续以设备回执为准。用 `operation_id` 查询原申请或原样重试。新的采集意图使用新的标识。`device_request` 的 `/native/capture` 也走相同的屏幕和相机检查。
+- `camera_control` 修改主机记录的活动会话设置。相同设置重试不增加修订号，`applied_on_phone` 在缺少设备确认时为 `unknown`。
+
+```json
+{"action":"capture","argsJson":"{\"device_id\":\"phone-a\",\"source\":\"screen\",\"operation_id\":\"frame-1\",\"wait_ms\":0}"}
+```
+
+```json
+{"action":"device_result","argsJson":"{\"operation_id\":\"frame-1\"}"}
+```
+
+## 设备回执和回放
+
+`devices` 列出已登记的设备、声明能力、最近轮询时间和 `online`。`status` 查看消息投递。`device_request` 入列原生操作，`device_result` 读取同一 `operation_id` 的快照。原始 `state` 和首次 `result` 独立保留。`phase` 描述进度，`outcome` 表示已确认的结果。
+
+| 证据 | phase | outcome |
+| --- | --- | --- |
+| 仅主机入列或手机认领 | `queued` 或 `claimed` | `pending` |
+| 手机首次报告 `queued`、`posted` 或 `requested` | `accepted` | `pending` |
+| 播放进行中 | `running` | `pending` |
+| 收到采集帧及时间或匹配的播放完成回调 | `completed` | `succeeded` |
+| 权限不足、拒绝、不可用 | `blocked` | `needs_permission`、`rejected`、`unavailable` |
+| 播放中断或报错 | `failed` | `failed` |
+| 缺少可靠结果或等待被取消 | `unknown` | `unknown` |
+
+`queued_for_phone` 只确认私聊或设备消息已入列。通知已发布无法证明用户已读，播放器回调也无法证明有人听到。`/v1/native/poll` 新增 `native_effects` 和 `server_id`。支持此扩展的 Android 直连客户端在首回执后，通过 `POST /v1/native/effect` 反馈系统 TTS 的 `utterance_id` 或媒体播放的 `playback_id`。终态为 `succeeded`、`stopped` 或 `playback_error`。旧客户端仍可提交原始回执，没有回调时保留已有进度。内置旧安装模板不会自动获得这项扩展。
+
+设备保留本地回执时，同设备、同操作和相同内容的回放不会二次执行。设备更换、标识冲突或修改既有终态会被拒绝。`coo_mobile.native_receipt` 仅归档，不唤醒模型。`meta.receipt_kind` 区分主机入列拒绝、设备首回执、播放效果，对应 `admission`、`result`、`effect`。事件包含关联标识、能力名和状态，省略请求参数、媒体、语音原文和播放标识。工具保留原始设备结果供诊断。
 
 手机输入和服务端回复各有稳定 ID，重试相同内容不会重复产生事件；同一 ID 改变内容会报冲突。媒体与文本分别保存，传输通过 SHA-256 校验。手机 `/v1/feed` 只返回索引；屏幕附近的图片自动加载并缓存，语音在点击播放时加载。服务端已保存、进入会话、手机收到和人已读是不同状态。
 
+直连手机可在 `GET /v1/feed` 请求中带上 `X-CooDock-Event-Head: 1`。仅在聊天页为空时，主机才可能附上 `coo_event_head`，其值为事件游标的标准十进制字符串。完成首次导入并且本轮没有消息时，手机可把它与本地已保存的事件游标比较。两者相等时省掉本轮空查。它只表示响应当时的进度，不能据此移动游标。事件变化、分页、提示缺失或异常时仍读取 `/v1/coo-events`。旧端的请求与响应保持原样。
+
 World 数据库位于此部署的 `dataDir/mobile.sqlite`（含 WAL），保存媒体 BLOB 和消息；备份应取得 SQLite 一致快照。App 文字 JSON 导出目前不含媒体文件，媒体保存在 App 私有目录和 World 数据库。小 App 没有本机模型和共同记忆库，使用连接到的 Coo 部署已有的人格、记忆和工具。
 
-## 本次验收范围
+## 客户端行为与验证边界
 
 手机桌宠可在整屏范围内活动；小人、菜单和气泡的区域接收触摸，其他区域交给下方应用。系统安全页面可能隐藏悬浮窗。App 左上角菜单里的“看屏幕”进入设置，开启和停止按钮位于设置页顶部。小人菜单的“看一眼”或双击小人可主动请求一张当前屏幕，双击可在桌宠或屏幕设置页关闭。没有持续读屏时需接受 Android 的单次屏幕共享授权，捕获一张后停止；持续读屏已经开启时沿用当前授权取新一帧，不改变持续设置。看一眼通过手机消息与附件进入队列，使 Coo 可按原设备和消息 ID 回答，已投递的截图遵循 Coo 的事件留存规则。
 
@@ -117,9 +206,9 @@ World 数据库位于此部署的 `dataDir/mobile.sqlite`（含 WAL），保存�
 
 ## 独立仓库验证
 
-使用 Node.js 24 运行 `npm run check` 和 `npm test`。在独立检出中用 `npm run test:offline` 可将网络访问限制在测试进程本身的回环监听器。默认测试使用合成数据、临时 SQLite 和本地假宿主，覆盖消息的 `interrupt` 触发、旧版数据隔离、Android 请求格式和内置适配器的文件摘要。回归样本和 FFAHub 地址策略与 [Tina 同版本实现](https://github.com/rtmhjx/tina-self-evolution/tree/fb4555eee9f7e5a7b253afe60b6b2406668155b0/packages/cortico-world-milkcoo-app) 对齐。浏览器和服务端都保留 `https://ffahub.net` 的域名。
+使用 Node.js 24 运行 `npm run check` 和 `npm test`。在独立检出中用 `npm run test:offline` 可将网络访问限制在测试进程本身的回环监听器。默认测试使用合成数据、临时 SQLite 和本地假宿主，覆盖消息的 `interrupt` 触发、旧版数据隔离、Android 请求格式和内置适配器的文件摘要。回归样本和 FFAHub 地址策略可对照 [Tina 早期实现](https://github.com/rtmhjx/tina-self-evolution/tree/fb4555eee9f7e5a7b253afe60b6b2406668155b0/packages/cortico-world-milkcoo-app)。浏览器和服务端都保留 `https://ffahub.net` 的域名。
 
-需要核对 API 6 的宿主行为时，将已安装依赖的 Cortico 源码放在同级 `Cortico/` 目录，执行以下命令。它在临时部署中启动真正的 Core，使用假模型并暂停消息投递，核对手机媒体从保存到读回的完整链路。
+需要核对 API 6 的宿主行为时，将已安装依赖的 Cortico 源码放在同级 `Cortico/` 目录，执行以下命令。测试在临时目录中启动真正的 Core，使用假模型，核对手机媒体往返、设备回执和播放结果的幂等归档。第二项测试暂停投递，保留一条已入库但尚未上交的来信。重启后核对模型请求中的历史消息、手机恢复项和新来信各出现一次，隐藏正文没有出现。可用环境变量 `COO_TEST_CORTICO_ROOT` 指定其他 API 6 宿主，并用该宿主的 Vitest 运行。Windows 也可执行 `./test/test-real-core.ps1 -CorticoRoot <路径>`。
 
 ```sh
 node ../Cortico/node_modules/vitest/vitest.mjs run --config test/vitest.api6.config.mjs
@@ -127,7 +216,7 @@ node ../Cortico/node_modules/vitest/vitest.mjs run --config test/vitest.api6.con
 
 以下集成测试在缺少相应输入时会说明跳过原因。
 
-- 将同版本安装模板放入 `client/` 可验证 Android 和 iOS 下载流程。测试不会自动下载安装包。
+- 按[客户端说明](client/README.md)将匹配的历史安装模板放入 `client/` 可验证 Android 和 iOS 下载流程。测试不会自动下载安装包。
 - 同级的 `coo-world/`、`auth-adapter/` 和 `paid-relay/` 分别用于跨版本共存、源码比对和 Python 中转联调。`COODOCK_OFFLINE_TEST=1` 关闭中转与局域网联调，局域网测试须显式设置 `COODOCK_TEST_LAN=1`。
 - 手机键盘测试读取同级 `coo-lite/android/app/src/main/assets/pet-keyboard.mjs`。也可设置 `COODOCK_PHONE_FLOOR` 指向本地 Android 源文件，指定路径无效时测试会失败。
 

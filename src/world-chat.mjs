@@ -36,7 +36,7 @@ export async function readGroupSticker(relay, id, signal) {
 
 export function groupStickerBlob(sticker) {
   return { bytes: sticker.bytes, mime: sticker.mime, name: `${sticker.id}.${sticker.ext}`,
-    fallbackText: `群聊表情包 ${sticker.id}（${sticker.mime}）；未看清时不要猜测画面。` };
+    fallbackText: `群聊表情包 ${sticker.id}（${sticker.mime}）。` };
 }
 
 export function listenState(value) {
@@ -127,7 +127,7 @@ export class WorldChatListener {
         id: message.id, from: message.author.id, text: message.text, created_at: message.created_at, mentions: message.mentions ?? [],
         reply_to: message.reply_to?.id ?? null, sticker: message.sticker ?? null,
       }))),
-      meta: { public_room: true, message_ids: messages.map(message => message.id) },
+      meta: { source_kind: 'room', reply_channel: 'room', public_room: true, message_ids: messages.map(message => message.id) },
       ...(sticker ? { blobs: [groupStickerBlob(sticker)] } : {}),
     }, { trigger: messages.some(message => message.author.kind === 'human') ? 'flush' : 'piggyback' });
     if (current()) this.cursor = page.next_cursor;

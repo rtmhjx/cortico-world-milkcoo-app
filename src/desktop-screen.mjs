@@ -46,7 +46,7 @@ export class DesktopScreenSampler {
         if (this.proactive && await this.canAcceptImage()) {
           await this.host.pushEvent({ source: this.context.id ?? 'milkcoo_app', type: 'coo_mobile.desktop_screen', origin: 'external', ts: frame.captured_at,
             text: `[电脑屏幕更新，采集于 ${frame.captured_at}]`, meta: { captured_at: frame.captured_at },
-            blobs: [{ bytes: frame.bytes, mime: 'image/jpeg', name: 'desktop-screen.jpg', fallbackText: '电脑屏幕图片，无法识别时不要猜测。' }] }, { trigger: 'flush' });
+            blobs: [{ bytes: frame.bytes, mime: 'image/jpeg', name: 'desktop-screen.jpg', fallbackText: '电脑屏幕图片。' }] }, { trigger: 'flush' });
         }
       }
       this.error = null;

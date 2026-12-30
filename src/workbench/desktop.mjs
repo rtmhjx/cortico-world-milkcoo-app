@@ -1,6 +1,7 @@
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { deploymentId } from '../host-binding.mjs';
 import { isDeepStrictEqual } from 'node:util';
 
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -10,18 +11,13 @@ const textOf = value => typeof value === 'string' ? value : Array.isArray(value)
 
 /** Use Cortico's own settings contracts; no second configuration authority. */
 export class DesktopBridge {
-  constructor({ deployment, dataDir, password = '', url = 'http://127.0.0.1:7789' }) {
-    this.deployment = deployment; this.password = password; this.url = url; this.cookie = ''; this.loginFlight = null;
-    this.deploymentFingerprint = dataDir ? digest(dataDir) : null;
-  }
-  async login() {
-    if (!this.loginFlight) this.loginFlight = (async () => {
-      const res = await fetch(this.url + '/api/auth/login', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10000),
-        headers: { 'content-type': 'application/json', origin: this.url }, body: JSON.stringify({ password: this.password }) });
-      if (!res.ok) throw new Error('电脑设置登录未完成');
-      this.cookie = (res.headers.get('set-cookie') ?? '').split(';')[0]; await res.body?.cancel();
-    })().finally(() => { this.loginFlight = null; });
-    return this.loginFlight;
+  // Every workbench request follows the same host-selected origin as the
+  // model controls. Legacy deployments use HostBinding's explicit port.
+  constructor({ deployment, dataDir, binding }) {
+    if (!binding) throw hostError(503, '未指定电脑控制台');
+    this.deployment = deployment;
+    this.binding = binding;
+    this.deploymentFingerprint = deploymentId(dataDir);
   }
   async request(path, method = 'GET', body, expectedDeployment) {
     // Allow full Coopanion control surfaces: worlds, extensions/market, providers, prompts, config, webui panels, run control.
@@ -34,7 +30,9 @@ export class DesktopBridge {
       this.requireDeployment(lifecycle);
       return lifecycle;
     }
-    if (expectedDeployment !== undefined || (method === 'POST' && /^\/api\/(?:worlds|extensions|run)\//.test(path))) {
+    // New hosts check identity and readiness for every request inside
+    // HostBinding. Retain the legacy transaction check for standalone use.
+    if (!this.binding.managed && (expectedDeployment !== undefined || (method === 'POST' && /^\/api\/(?:worlds|extensions|run)\//.test(path)))) {
       const lifecycle = await this.fetchPublic('/api/run/lifecycle', 'GET');
       this.requireDeployment(lifecycle);
       if (lifecycle.ready !== true) throw hostError(503, '电脑正在启动，请先刷新状态');
@@ -53,24 +51,17 @@ export class DesktopBridge {
       save: body => this.save(body, expected),
     };
   }
-  async fetchPublic(path, method, body, retry = true) {
+  async fetchPublic(path, method, body) {
     let response;
     try {
-      if (!this.cookie && this.password) await this.login();
-      response = await fetch(this.url + path, { method, redirect: 'error', signal: AbortSignal.timeout(20000),
-        headers: { cookie: this.cookie, origin: this.url, 'content-type': 'application/json', 'x-cortico-language': 'zh' },
-        ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+      const options = { method, redirect: 'error', signal: AbortSignal.timeout(20000),
+        headers: { 'content-type': 'application/json', 'x-cortico-language': 'zh' },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }) };
+      response = await this.binding.fetchConsole(path, options);
     } catch (error) {
       if (error.status) throw error;
       throw method === 'GET' ? hostError(503, '电脑控制台暂不可达，请刷新状态')
         : hostError(502, '未收到电脑动作回执，请刷新状态后核对结果');
-    }
-    if (response.status === 401) {
-      this.cookie = '';
-      if (method === 'GET' && retry && this.password) {
-        await response.body?.cancel();
-        return this.fetchPublic(path, method, body, false);
-      }
     }
     if (!response.ok) { await response.body?.cancel(); throw hostError(response.status, '电脑设置返回 HTTP ' + response.status); }
     try { return await response.json(); }

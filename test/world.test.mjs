@@ -3,7 +3,7 @@ import { readBootstrap } from './apk-bootstrap-reader.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { companion, workbench, iosSource, iosUnsigned, needsClients } from './client-fixtures.mjs';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { TinaMobileWorld, toolSchemas } from '../src/world.mjs';
@@ -59,10 +59,10 @@ async function fixture(t, host = fakeHost()) {
     assert.match(basename(target), /^tina-mobile-world-/);
     rmSync(target, { recursive: true, force: true });
   });
-  const request = async (path, body, auth = true) => {
+  const request = async (path, body, auth = true, headers = {}) => {
     const response = await fetch(`http://127.0.0.1:${world.address().port}${path}`, {
       method: body === undefined ? 'GET' : 'POST',
-      headers: { ...(auth ? { authorization: `Bearer ${token}` } : {}), 'content-type': 'application/json' },
+      headers: { ...headers, ...(auth ? { authorization: `Bearer ${token}` } : {}), 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
     return { status: response.status, body: await response.json() };
@@ -70,6 +70,46 @@ async function fixture(t, host = fakeHost()) {
   const flush = async () => { while (world.pending) await world.pending; };
   return { world, host, context, dir, request, flush };
 }
+
+test('only an empty direct feed can report the current event cursor on request', async t => {
+  const { request, world, host, flush } = await fixture(t);
+  const path = '/v1/feed?device_id=phone-a';
+  const header = { 'x-coodock-event-head': '1' };
+  const read = async () => (await request(path, undefined, true, header)).body;
+  const legacy = (await request(path)).body;
+  assert.equal('coo_event_head' in legacy, false);
+  assert.equal((await request(path, undefined, false, header)).status, 401);
+  assert.deepEqual((await request(path, undefined, true, { 'x-coodock-event-head': '0' })).body, legacy);
+  assert.deepEqual(await read(), { ...legacy, coo_event_head: '0' });
+  await host.pushEvent({ source: 'other', type: 'event' }, {});
+  assert.deepEqual(await read(), { ...legacy, coo_event_head: '1' });
+  assert.equal((await request('/v1/coo-events?after=0')).body.events[0].cursor, 1);
+
+  let scoped;
+  await world.handle({ method: 'GET', url: path, headers: header }, {
+    writeHead(code) { assert.equal(code, 200); },
+    end(bytes) { scoped = JSON.parse(bytes); },
+  }, true);
+  assert.deepEqual(scoped, legacy);
+
+  await request('/v1/messages', input('msg-head'));
+  await flush();
+  const withChat = await read();
+  assert.ok(withChat.items.length > 0);
+  assert.equal('coo_event_head' in withChat, false);
+});
+
+test('chat remains usable if the optional event cursor is unavailable', async t => {
+  const { request, host } = await fixture(t);
+  const path = '/v1/feed?device_id=phone-a';
+  const legacy = await request(path);
+  for (const value of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1, '0', null, undefined]) {
+    host.store.latestCursor = () => value;
+    assert.deepEqual(await request(path, undefined, true, { 'x-coodock-event-head': '1' }), legacy);
+  }
+  host.store.latestCursor = () => { throw new Error('events offline'); };
+  assert.deepEqual(await request(path, undefined, true, { 'x-coodock-event-head': '1' }), legacy);
+});
 
 test('local control rejects DNS-rebinding hosts without affecting the phone API', async t => {
   const { world } = await fixture(t);
@@ -213,7 +253,18 @@ test('local device panel and setup guides work without downloading optional apps
   const html = await panel.text();
   assert.match(html, /安卓手机/); assert.match(html, /苹果手机/);
   assert.match(html, /未签名/); assert.match(html, /尚未完成真机验证/);
-  assert.match(html, /\/_coo\/install\.apk/); assert.match(html, /\/_coo\/ios-pair/);
+  assert.match(html, /\/_coo\/ios-pair/);
+  assert.match(html, /手动直连/);
+  for (const [name, file] of [['install.apk', companion], ['install-workbench.apk', workbench],
+    ['ios-unsigned.ipa', iosUnsigned], ['ios-source.zip', iosSource]]) {
+    assert.equal(html.includes('href="/_coo/' + name + '"'), existsSync(file), name);
+  }
+  if (!existsSync(companion) && !existsSync(workbench)) {
+    assert.match(html, /未载入安卓模板/);
+    assert.ok(!html.includes('href="/_coo/relay-apk"'));
+    assert.equal((await fetch(origin + '/_coo/relay-apk')).status, 503);
+    assert.equal((await fetch(origin + '/_coo/install.apk')).status, 503);
+  }
   assert.ok(!html.includes(token), 'panel must not contain the private credential');
   for (const [route, file] of [
     ['/_coo/android-guide', 'Android-Guide.html'],
@@ -318,6 +369,9 @@ test('camera sessions keep frames separate, allow joint quality control, and nev
   assert.equal(world.screenFrames.size, 0, 'camera frames are not phone screenshots');
   const changed = JSON.parse(await control.handler({ device_id: 'phone-a', quality: 'high', interval_sec: 4 }, {}));
   assert.equal(changed.quality, 'high'); assert.equal(changed.interval_sec, 4); assert.equal(changed.proactive, false);
+  assert.equal(changed.outcome, 'pending'); assert.equal(changed.applied_on_phone, 'unknown');
+  const replay = JSON.parse(await control.handler({ device_id: 'phone-a', quality: 'high', interval_sec: 4 }, {}));
+  assert.equal(replay.revision, changed.revision);
   const poll = await request('/v1/camera/control?device_id=phone-a&session_id=cam-a');
   assert.equal(poll.body.quality, 'high'); assert.equal(poll.body.revision, changed.revision);
   await request('/v1/camera/control', { device_id: 'phone-a', session_id: 'cam-a', proactive: true, quality: 'low' });
@@ -369,7 +423,6 @@ test('new arrivals during a slow push dispatch immediately without the retry tim
     return push.call(this, event, options);
   };
   const { world, request, flush } = await fixture(t, host);
-  clearInterval(world.timer);
   await request('/v1/messages', input('slow-first'));
   await request('/v1/messages', input('arrived-during-push'));
   assert.equal(host.events.length, 0);
@@ -388,7 +441,6 @@ test('coalesced dispatch failure does not hot-loop and stop does not restart dis
     throw new Error('persistent failure');
   };
   const { world, request, flush } = await fixture(t, host);
-  clearInterval(world.timer);
   await request('/v1/messages', input('failure-first'));
   await request('/v1/messages', input('failure-second'));
   world.kick(); world.kick();
@@ -427,7 +479,8 @@ test('auto-generated connection secret survives World restart and personalized A
   context.storeSecret = (_, value) => { saved = value; writes++; };
   await world.start(host);
   assert.equal(writes, 1); assert.ok(saved.length >= 32);
-  assert.ok(world.personalApk?.length > 0, world.appError);
+  assert.ok(world.clients.companion);
+  assert.ok(!Object.values(world).some(value => Buffer.isBuffer(value) && value.length >= 1024 * 1024));
   for (const [route, variant] of [['install.apk', ''], ['install-workbench.apk', '-workbench']]) {
     const response = await fetch(`http://127.0.0.1:${world.address().port}/_coo/${route}`);
     assert.equal(response.status, 200);
@@ -551,8 +604,9 @@ test('default touch aggregation precedes the next message and uses the configure
   await flush();
   assert.deepEqual(host.events.map(event => event.type), ['coo_mobile.pet_touch', 'coo_mobile.message']);
   assert.deepEqual(host.triggers, ['piggyback', 'flush']);
-  assert.deepEqual(host.events[0].meta, { device_id: 'phone-a', count: 2, summary: true });
-  assert.equal(host.events[0].wakeOnRestart, false);
+  assert.deepEqual(host.events[0].meta, { source_kind: 'pet_touch', reply_channel: 'none', device_id: 'phone-a', count: 2, summary: true });
+  assert.equal(host.events[0].origin, 'external');
+  assert.ok(!('contextDelivery' in host.events[0]), 'the host chooses whether to archive the summary');
   assert.equal(host.events[1].senderKey, 'after-touch');
 });
 

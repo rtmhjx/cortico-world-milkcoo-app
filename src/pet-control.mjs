@@ -19,7 +19,7 @@ export async function requestPetInterrupt(host, source, botDir, input, call, pen
     if (!event) event = await host.pushEvent({ source, type: 'coo_mobile.pet_control', origin: 'internal',
       ts: new Date().toISOString(), senderKey: key, text: '[手机小人动作中断请求]',
       meta: { device_id: device, action: 'interrupt' } }, { deliver: false });
-    return JSON.stringify({ state: 'queued_for_phone', event_cursor: event.cursor, phone_received: 'unknown' });
+    return JSON.stringify({ state: 'queued_for_phone', phase: 'queued', outcome: 'pending', event_cursor: event.cursor, phone_received: 'unknown' });
   })();
   pending.set(key, { device, result });
   try { return await result; } finally { pending.delete(key); }

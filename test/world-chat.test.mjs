@@ -89,6 +89,9 @@ test('public sticker reading, explicit saving and sticker-only posting are separ
   const receipt = JSON.parse(await post({ sticker_file: saved.file }, { callId: 'share-saved' }));
   assert.deepEqual(issued, { client_id: receipt.client_id, sticker_id: sticker.id, text: '' });
   assert.equal(receipt.message.sticker.id, sticker.id);
+  assert.equal(receipt.phase, 'completed');
+  assert.equal(receipt.outcome, 'succeeded');
+  assert.equal(receipt.reader_seen, 'unknown');
   assert.equal(JSON.parse((await post({ sticker_id: sticker.id, sticker_file: saved.file }, { callId: 'bad' })).text).error, 'INVALID_WORLD_CHAT_STICKER');
   assert.equal(JSON.parse((await post({ sticker_file: '..\\private.png' }, { callId: 'traverse' })).text).error, 'WORLD_CHAT_STICKER_NOT_FOUND');
   assert.equal(requests.filter(item => item.pathname.endsWith('/post')).length, 1);

@@ -155,6 +155,7 @@ export class CooDockCloudChannel {
     this.loginAttempt = null;
     await this.reconfigure(true);
     await this.worker;
+    await this.lan.releaseListener?.();
     if (this.lan.dockChannel === this) this.lan.dockChannel = null;
   }
 
@@ -173,6 +174,8 @@ export class CooDockCloudChannel {
       this.generation = (this.generation ?? 0) + 1;
       active?.controller.abort();
       if (this.active === active) this.active = null;
+      // A resumed host may still be fetching credentials. The panel stops watching login_required.
+      if (this.running && !this.paused && this.routeIdentity()) this.state = 'connecting';
       if (active || this.connecting) this.lan.revoke();
     }
     this.waiter?.abort();
@@ -227,6 +230,9 @@ export class CooDockCloudChannel {
   }
 
   async connect(identity, key, auth, existing, generation) {
+    await this.lan.ensureListening?.();
+    // Deployment or login can change while the TLS listener is opening.
+    if (!this.running || generation !== this.generation || key !== this.routeKey() || this.paused) return null;
     const expiresAt = Math.min(identity.expiresAt ?? Infinity, auth.expiresAt, this.clock() + 65_000);
     const lanDirect = this.lan.prepare({ ...identity, expiresAt });
     const connected = await this.channel('connect', {
@@ -316,7 +322,18 @@ export class CooDockCloudChannel {
         }
         if (!identity || !auth) {
           this.state = identity || this.paused ? 'login_required' : 'waiting_for_bot';
-          await delay(3_000, undefined, { signal: this.waiter.signal, ref: false }).catch(() => {});
+          if (this.lan.server) await this.lan.releaseListener?.();
+          // Deployment and login changes abort this wait. Only a real host
+          // re-authentication or lease deadline needs a timer while offline.
+          const { signal } = this.waiter;
+          const next = Math.min(identity?.expiresAt ?? Infinity,
+            identity && !this.paused && this.account ? this.hostRetryAt : Infinity);
+          if (Number.isFinite(next)) {
+            const ms = Math.max(1, Math.min(next - this.clock(), 2_147_483_647));
+            await delay(ms, undefined, { signal, ref: false }).catch(() => {});
+          } else if (!signal.aborted) {
+            await new Promise(resolve => signal.addEventListener('abort', resolve, { once: true }));
+          }
           continue;
         }
         if (!active || active.renewAt <= this.clock() || auth.token !== active.auth.token) {

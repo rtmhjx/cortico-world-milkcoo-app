@@ -15,7 +15,7 @@ import { starpostPairResult, starpostTemplate } from '../src/starpost-hub-panel.
 import { addBootstrap } from '../src/apk-bootstrap.mjs';
 import { MobileStore } from '../src/store.mjs';
 import { TinaMobileWorld } from '../src/world.mjs';
-import { DesktopBridge } from '../src/workbench/desktop.mjs';
+import { WorkbenchBridge } from '../src/workbench-bridge.mjs';
 import { ModelControl } from '../src/model-control.mjs';
 
 test('LAN identity is a verifiable TLS leaf and interface candidates omit software adapters', () => {
@@ -245,10 +245,10 @@ test('bound reads and writes never contact another local Cortico deployment', as
     await new Promise(resolve => api.close(resolve));
     await rm(directory, { recursive: true, force: true });
   });
-  const world = { context: { cfg: {} }, workbenchBridge: {
-    desktop: new DesktopBridge({ deployment: directory, dataDir, url: 'http://127.0.0.1:' + api.address().port }),
-  } };
-  world.modelControl = new ModelControl(world.context);
+  const context = { dataDir, botDir: directory, cfg: { consolePort: api.address().port } };
+  const workbenchBridge = new WorkbenchBridge(context, 'fixture');
+  const { binding } = workbenchBridge.desktop;
+  const world = { context, workbenchBridge, binding, modelControl: new ModelControl(context, binding) };
   const dock = new CooDockStarpostLan(world, directory, directory);
   dock.identity = { botId: '10001', installationId: 'paired' };
   const call = (path, method = 'GET', body) => dock.relay('10001', 'paired', { path, method, body });

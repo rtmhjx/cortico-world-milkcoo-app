@@ -1,4 +1,5 @@
 import { buildCheckpoint } from './workbench/checkpoint.mjs';
+import { HostBinding } from './host-binding.mjs';
 import { DesktopBridge } from './workbench/desktop.mjs';
 import { sealDeployment } from './workbench/deployment-backup.mjs';
 import { captureBackup } from './workbench/capture-backup.mjs';
@@ -7,10 +8,9 @@ import { nativeControlOperation } from './coodock-native-controls.mjs';
 
 /** Exposes the existing Tina computer contracts on the already authenticated Coo channel. */
 export class WorkbenchBridge {
-  constructor(context, token) {
+  constructor(context, token, binding = new HostBinding(context)) {
     this.context = context; this.token = token;
-    this.desktop = new DesktopBridge({ deployment: context.botDir, dataDir: context.dataDir,
-      url: `http://127.0.0.1:${context.cfg.consolePort ?? 17788}` });
+    this.desktop = new DesktopBridge({ deployment: context.botDir, dataDir: context.dataDir, binding });
     this.checkpoint = null; this.capture = null; this.backup = null;
   }
   async snapshot() {
