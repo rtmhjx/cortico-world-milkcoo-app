@@ -1,35 +1,45 @@
-# 0.6.0-beta.1 — unified 4-tab CooDock v71 client & dev.6 World contracts
+# Changelog
+
+## 4.0.0 — Step 4 CooDock World · 2026-12-30
+
+- **Upgrade scope**. The standalone World retains `milkcoo-app`, `coodock_use`, Cortico API 6 and Node.js 24+. The npm archive excludes mobile binaries and per-device pairing material. Existing mobile applications keep their own versions.
+- **Breaking change for callers**. Private replies require a matching device and source message on the mobile channel. Bridge traffic carries explicit source and reply metadata. A queued reply does not confirm that anyone read it.
+- **Breaking change for capture**. `screen` and `camera` only read existing shared frames. Use `capture` to request a new frame from an active, authorized session.
+- Device receipts separate acknowledgement, execution and effect. Inspect `phase` and `outcome` with `device_result`. Partial or unknown results do not establish completion.
+- Batch delivery receipts survive transient write failures where durable storage is available. Direct mobile clients can skip an empty event fetch. Recovery of hidden messages across restarts also depends on the host Core.
+- Existing licensing boundaries and historical client notices are preserved. See [migration notes](README.md) before updating scripts and prompt overrides.
+
+## 0.6.0-beta.1 — unified 4-tab CooDock v71 client & dev.6 World contracts
 
 - Bundled fresh Android APKs (CooDock-0.6.0-beta.1-companion-debug.apk and CooDock-0.6.0-beta.1-workbench-debug.apk, package net.tina.coodock, versionCode 71, commit d1e87b0) with unified 4-tab shell, FFA Hub PR #1 auth, Bambu-style multi-agent switcher, and 3-zone editable Coo tab.
 - Aligned World backend with dev.6 contracts: lanEndpoint and hostLabel bootstrap preservation, /api/prompts/prefix, /api/worlds/visibility, /api/session/reload-prefix, and /api/worlds/activation status confirmation.
 - Replaced legacy dev.2 APK templates in client/ and synced public source to rtmhjx/cortico-world-milkcoo-app.
 
-# 0.6.0-dev.4-tina.3-native-v43
+## 0.6.0-dev.4-tina.3-native-v43
 
 Local undeployed candidate: restores fixed native management transactions, pins every host request to the current Bot deployment, retains configuration backup and verifies write readbacks. Does not publish or replace live state. Android templates retained from the original World are legacy templates, not the Starpost v43 base/split delivery.
 
-# 2026-11-14 — isolated sticker storage
+## 2026-11-14 — isolated sticker storage
 
 - Removed automatic discovery, reading and rewriting of QQ/other-World sticker libraries.
 - Images and index now live exclusively in milkcoo_app/stickers; prior CooDock-only index is read-only compatibility input.
 - Preserve phone upload/download, explicit public-room saves and duplicate-save behavior. Storage failures no longer report a successful save.
 - Added author, the messaging tag and the public World source repository: https://github.com/rtmhjx/cortico-world-milkcoo-app.
 
-# 0.6.0-dev.2 — independent authentication adapter candidate
+## 0.6.0-dev.2 — independent authentication adapter candidate
 
 - Extracted sessions and handoff into a framework-independent, zero-dependency auth-adapter package; the World keeps a compatibility facade and source-hashed vendor copy.
 - Preserved old Core storage and HTTP routes, and added optional principal type, installation, scopes and audience fields.
 - Android exposes a replaceable driver/presenter bridge, atomic batch persistence and configured service slots.
 - The separate relay adapter is prepared for verified Hub login and default text entitlement. No Hub protocol or endpoint is hard-coded, and no production route is mounted.
 
-# 0.6.0-dev.1 — native service frontend candidate
+## 0.6.0-dev.1 — native service frontend candidate
 
 - Preloaded native Starpost UI, native core Bottle mailbox, and an explicit author slot for Bloom's full native frontend.
 - Added ServiceFrontend lifecycle, service context, per-service session storage and replaceable common-login interfaces.
 - Added World-to-App short-lived authentication handoff and three fixed public-relay operations.
 - Candidate only: ins common identity, Bloom native game frontend, real-account/device acceptance and production rollout remain pending.
 
-# 更新记录
 
 ## 0.5.0-beta.6（公共大厅）
 
@@ -98,7 +108,6 @@ Local undeployed candidate: restores fixed native management transactions, pins 
 - 手机通道增加漂流瓶桥接及设备定向的小人中断事件；正式真机验收待完成。
 - iOS 保留原有未签名测试包，本次未新增漂流瓶入口。
 
-# 更新记录
 
 ## 0.3.34-beta.6（连接修复候选）
 

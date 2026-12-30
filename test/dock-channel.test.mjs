@@ -269,6 +269,28 @@ test('proof login works with host login disabled, persists the scoped credential
   assert.ok(!JSON.stringify(status).includes(stored.token));
 });
 
+test('resuming a paused host reports connecting while its credentials are pending', async t => {
+  const pending = Promise.withResolvers();
+  let saved;
+  const channel = new CooDockCloudChannel({ botDir: 'fixture' }, {
+    cfg: { starpostBotId: botId }, secret: () => saved, storeSecret: (_, value) => { saved = value; },
+  }, {
+    refresh: () => pending.promise, serviceSession: () => null,
+  }, { origin: 'https://relay.example.test', fetcher: () => assert.fail('No session was granted') });
+  t.after(async () => {
+    pending.resolve(null);
+    await channel.stop();
+  });
+  await channel.logoutCloud();
+  channel.start();
+  assert.equal(channel.status().state, 'login_required');
+  await channel.useHostLogin();
+  assert.equal(channel.status().state, 'connecting');
+  pending.resolve(null);
+  await until(() => channel.status(), status => status.state === 'login_required');
+  assert.equal(channel.status().leaseId, null);
+});
+
 test('CooDock browser and transport use the same public FFAHub login URL offline', () => {
   const now = 1_800_000_000_000;
   const deployment = { botId, installationId: 'offline-pc', routeEpoch: 1, expiresAt: now + 60_000 };

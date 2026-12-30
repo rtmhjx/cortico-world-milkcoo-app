@@ -1,15 +1,17 @@
 {
   "name": "cortico-world-milkcoo-app",
-  "version": "0.6.0-beta.2",
+  "version": "4.0.0",
   "type": "module",
-  "description": "移动前端coodock：Coo / Cortico 的移动端与原生工作台后端（0.6.0-beta.2），支持主机直连、公网中转、世界聊天、多 Agent 切换与共享表情包库。",
+  "description": "CooDock World for Cortico API 6 · Step 4. Mobile chat, shared screen and camera frames, explicit capture and device outcome receipts.",
   "license": "(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)",
   "keywords": [
     "cortico-world",
     "coodock",
     "android",
     "mobile",
-    "tina"
+    "tina",
+    "step4",
+    "cortico"
   ],
   "engines": {
     "node": ">=24.0.0"
@@ -31,27 +33,22 @@
     "locales": {
       "zh": {
         "displayName": "移动前端coodock",
-        "description": "通过安卓端连接 Coo，使用多媒体私聊、世界聊天、共享表情包库和 Cortico 控制台。"
+        "description": "Step 4 手机通道。支持私聊、世界聊天、共享帧查询、明确申请采集与设备回执。移动客户端单独安装。"
       },
       "en": {
         "displayName": "移动前端coodock",
-        "description": "Android companion for Cortico and Coopanion with private messages, a shared public room, and a sticker library."
+        "description": "Step 4 phone channel for private chat, public rooms, shared frames, explicit capture and device receipts. Install the mobile client separately."
       }
     },
     "icon": "assets/icon.png"
   },
   "files": [
     "src",
-    "client/Starpost.apk",
-    "client/CooDock-0.6.0-beta.1-companion-debug.apk",
-    "client/CooDock-0.6.0-beta.1-workbench-debug.apk",
     "client/ModelPanel.html",
     "client/DevicePanel.html",
     "client/Android-Guide.html",
     "client/iOS-Guide.html",
     "client/iOS-AltStore-Guide.html",
-    "client/MilkCoo-unsigned-0.2.2.ipa",
-    "client/MilkCoo-iOS-0.2.2-source.zip",
     "client/README.md",
     "examples",
     "ENV_PROMPT.md",
@@ -72,7 +69,8 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "test:offline": "node --import ./test/fixtures/loopback-only.mjs --test test/*.test.mjs",
-    "check": "node --check src/world.mjs && node --check src/store.mjs"
+    "check": "node --check src/world.mjs && node --check src/store.mjs",
+    "check:licenses": "node scripts/check-licensing.mjs --pack"
   },
   "author": {
     "name": "rtmhjx",

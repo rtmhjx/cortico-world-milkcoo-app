@@ -1,10 +1,24 @@
+import { HostBinding } from './host-binding.mjs';
+
+const tiers = ['default', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'];
+function deepseek(entry) {
+  try { return new URL(entry.baseUrl).hostname === 'api.deepseek.com'; }
+  catch { return false; }
+}
+
+// Status, settings and the phone's image check must agree on the active model.
+function modelView({ entry, revision }) {
+  const spec = entry.spec ?? {};
+  return { model: spec.model ?? '', revision,
+    effort: spec.thinking === false ? 'none' : spec.reasoningEffort ?? 'default',
+    multimodal: entry.multimodal === true && !(deepseek(entry) && spec.model === 'deepseek-v4-pro') };
+}
+
 /** Uses Coo's own provider transactions; credentials stay inside the Coo host. */
 export class ModelControl {
-  constructor(context) { this.context = context; }
+  constructor(context, binding = new HostBinding(context)) { this.binding = binding; }
   async request(path, body, timeout = 20000) {
-    const port = this.context.cfg.consolePort ?? 17788;
-    if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Coo 控制台端口无效');
-    const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+    const response = await this.binding.fetchConsole(path, {
       method: body === undefined ? 'GET' : 'POST', headers: { 'content-type': 'application/json' },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(timeout),
     });
@@ -17,33 +31,24 @@ export class ModelControl {
     const id = selected ?? list.active;
     if (!list.providers.some(p => p.name === id)) throw new Error('模型连接不存在');
     const detail = await this.request(`/api/providers/${encodeURIComponent(id)}`);
-    const models = [];
-    const modelError = '模型目录和可用思考档位未由公开接口提供，请手动填写模型 ID；其他档位请在电脑 Coo 中设置。';
-    const spec = detail.entry.spec ?? {};
-    const effort = spec.thinking === false ? 'none' : spec.reasoningEffort ?? 'default';
-    const deepseek = (() => { try { return new URL(detail.entry.baseUrl).hostname === 'api.deepseek.com'; } catch { return false; } })();
-    // The public provider endpoint does not expose a supported tier catalog.
-    const tiers = ['default', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'];
+    const view = modelView(detail);
     return {
-      active_provider: list.active, selected_provider: id,
+      active_provider: list.active, selected_provider: id, ...view,
       providers: list.providers.map(p => ({ id: p.name, model: p.model, ready: p.readiness?.state === 'ready', active: p.active })),
-      model: spec.model ?? '', effort, revision: detail.revision, multimodal: detail.entry.multimodal === true && !(deepseek && spec.model === 'deepseek-v4-pro'),
-      models: models.map(m => ({ id: m.id, name: m.displayName ?? m.id })).filter(m => typeof m.id === 'string'),
-      efforts: [...new Set([...tiers, effort])], model_error: modelError,
+      models: [], efforts: [...new Set([...tiers, view.effort])],
+      model_error: '公开接口未提供模型目录和思考档位。请手动填写模型 ID，其他档位可在电脑 Coo 中设置。',
     };
   }
   async brief(request = path => this.request(path), directory) {
     const list = directory ?? await request('/api/providers');
     if (!list.active) return { active_provider: null, model: null, effort: null };
     const detail = await request(`/api/providers/${encodeURIComponent(list.active)}`);
-    const spec = detail.entry.spec ?? {};
-    const deepseek = (() => { try { return new URL(detail.entry.baseUrl).hostname === 'api.deepseek.com'; } catch { return false; } })();
-    return { active_provider: list.active, model: spec.model ?? '', effort: spec.thinking === false ? 'none' : spec.reasoningEffort ?? 'default', revision: detail.revision,
-      model_accepts_image: detail.entry.multimodal === true && !(deepseek && spec.model === 'deepseek-v4-pro') };
+    const { multimodal, ...view } = modelView(detail);
+    return { active_provider: list.active, ...view, model_accepts_image: multimodal };
   }
   async apply(input) {
     if (!input || typeof input.provider !== 'string' || typeof input.model !== 'string' || !input.model.trim() || input.model.length > 200 ||
-        !['default', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max', 'ultra'].includes(input.effort) || typeof input.revision !== 'string') throw new Error('模型设置不完整');
+        !tiers.includes(input.effort) || typeof input.revision !== 'string') throw new Error('模型设置不完整');
     const list = await this.request('/api/providers');
     if (!list.providers.some(p => p.name === input.provider && p.readiness?.state === 'ready')) throw new Error('该模型连接尚未配置完成');
     const path = `/api/providers/${encodeURIComponent(input.provider)}`;
@@ -54,8 +59,7 @@ export class ModelControl {
     if (input.effort === 'none' || input.effort === 'default') delete entry.spec.reasoningEffort;
     else entry.spec.reasoningEffort = input.effort;
     // DeepSeek's public model list distinguishes the vision Flash and text-only Pro.
-    const deepseek = (() => { try { return new URL(entry.baseUrl).hostname === 'api.deepseek.com'; } catch { return false; } })();
-    if (deepseek) {
+    if (deepseek(entry)) {
       if (input.model === 'deepseek-flash') entry.multimodal = true;
       if (input.model === 'deepseek-v4-pro') entry.multimodal = false;
     }

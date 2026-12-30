@@ -1,2 +1,9 @@
 src/vendor/coodock-auth-adapter/** text eol=lf
 README.md whitespace=cr-at-eol
+src/starpost-lan.mjs whitespace=cr-at-eol
+src/store.mjs whitespace=cr-at-eol
+src/workbench-bridge.mjs whitespace=cr-at-eol
+src/workbench/desktop.mjs whitespace=cr-at-eol
+test/native-device.test.mjs whitespace=cr-at-eol
+client/Android-Guide.html whitespace=cr-at-eol
+client/DevicePanel.html whitespace=cr-at-eol

@@ -11,7 +11,7 @@ import { TinaMobileWorld } from '../src/world.mjs';
 test('real World HTTP -> device poll -> correlated capture receipt -> real tool blob, without a model call', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'milkcoo-native-http-'));
   const world = new TinaMobileWorld({ botDir: dir, dataDir: dir, cfg: { host: '127.0.0.1', port: 0, tokenSecret: 'test' }, secret: () => 'synthetic-native-token' });
-  const host = { store: { range: () => [], latestCursor: () => 0 }, pushEvent: () => { throw new Error('Device sync must not wake a model'); } };
+  const host = { store: { range: () => [], latestCursor: () => 0 }, pushEvent: (event, cfg) => { assert.equal(cfg.deliver, false); assert.equal(event.type, 'coo_mobile.native_receipt'); return { cursor: 1 }; } };
   await world.start(host); world.canAcceptImage = async () => true;
   const base = 'http://127.0.0.1:' + world.address().port;
   const api = async (path, body) => {
@@ -22,9 +22,12 @@ test('real World HTTP -> device poll -> correlated capture receipt -> real tool 
     assert.equal((await fetch(base + '/v1/native/devices')).status, 401);
     assert.equal((await api('/v1/health')).native_device_channel, true);
     await api('/v1/native/poll', { device_id: 'phone', capabilities: { capture: { screen: { active: true } } } });
-    const tool = dockTool(world, 'screen');
+    const read = await dockTool(world, 'screen').handler({ device_id: 'phone' });
+    assert.equal(read.failed, true);
+    assert.equal(world.store.db.prepare('SELECT COUNT(*) AS n FROM native_operations').get().n, 0);
+    const tool = dockTool(world, 'capture');
     const call = { callId: 'original-peek-call', role: 'main' };
-    const reply = tool.handler({ device_id: 'phone' }, call);
+    const reply = tool.handler({ device_id: 'phone', source: 'screen' }, call);
     const { operations } = await api('/v1/native/poll', { device_id: 'phone' });
     assert.equal(operations.length, 1); assert.equal(operations[0].path, '/native/capture');
     assert.equal((await api('/v1/native/poll', { device_id: 'other' })).operations.length, 0);
@@ -32,8 +35,21 @@ test('real World HTTP -> device poll -> correlated capture receipt -> real tool 
     await api('/v1/native/result', { device_id: 'phone', operation_id: operations[0].operation_id,
       result: { state: 'succeeded', ok: true, media_id, captured_at: '2026-11-07T01:00:00Z' }, media: { data: bytes.toString('base64'), mime: 'image/jpeg' } });
     const output = await reply; assert.deepEqual(output.blobs[0].bytes, bytes); assert.match(output.text, /2026-11-07/);
-    const replay = await tool.handler({ device_id: 'phone' }, call); assert.deepEqual(replay.blobs[0].bytes, bytes);
+    const replay = await tool.handler({ device_id: 'phone', source: 'screen' }, call); assert.deepEqual(replay.blobs[0].bytes, bytes);
     assert.equal((await api('/v1/native/poll', { device_id: 'phone' })).operations.length, 0);
+    assert.equal((await fetch(base + '/v1/native/effect', { method: 'POST' })).status, 401);
+    const target = { device_id: 'phone', operation_id: 'speech' };
+    await api('/v1/native/request', { ...target, world_id: 'fixture', path: '/native/tts', args: { text: 'excluded' } });
+    const batch = await api('/v1/native/poll', { device_id: 'phone' });
+    assert.equal(batch.native_effects, true);
+    assert.equal(batch.server_id, (await api('/v1/health')).server_id);
+    const result = { state: 'queued', ok: true, utterance_id: 'u-1' };
+    await api('/v1/native/result', { ...target, result });
+    const effect = { state: 'stopped', utterance_id: 'u-1' };
+    const ack = await api('/v1/native/effect', { ...target, effect });
+    assert.deepEqual(ack, { ...target, state: 'queued', phase: 'failed', outcome: 'failed', effect });
+    assert.deepEqual(await api('/v1/native/effect', { ...target, effect }), ack);
+    assert.deepEqual((await api('/v1/native/result?operation_id=speech')).result, result);
   } finally { await world.stop(); }
 });
 

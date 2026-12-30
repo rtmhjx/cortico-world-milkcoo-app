@@ -1,5 +1,6 @@
 import { createHash, generateKeyPairSync, randomBytes, randomUUID, sign, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:https';
+import { HostBinding } from './host-binding.mjs';
 import { createReadStream, createWriteStream, realpathSync } from 'node:fs';
 import { appendFile, mkdir, open, readFile, rename, stat, unlink } from 'node:fs/promises';
 import { hostname, networkInterfaces } from 'node:os';
@@ -97,6 +98,7 @@ function reply(res, status, value) {
 export class CooDockStarpostLan {
   constructor(world, dataDir, botDir, clock = Date.now) {
     this.world = world;
+    this.binding = world.binding ?? new HostBinding(world.context ?? {}, world.host);
     this.clock = clock;
     this.root = join(dataDir, 'starpost-owner-media');
     this.botDir = realpathSync(botDir);
@@ -106,7 +108,29 @@ export class CooDockStarpostLan {
     this.nativeSessions = new Map();
   }
 
+  // Starpost discovers this process-local endpoint even before a Bot is
+  // deployed. Registration alone needs neither a certificate nor a TCP port.
+  register() {
+    const registry = globalThis[STARPOST_LAN] ??= new Map();
+    const previous = registry.get(this.botDir);
+    if (previous && previous !== this) throw new Error('STARPOST_LAN_ALREADY_REGISTERED');
+    registry.set(this.botDir, this);
+  }
+
   async start() {
+    this.register();
+    try { await this.ensureListening(); }
+    catch (error) { await this.close(); throw error; }
+  }
+
+  async ensureListening() {
+    if (this.opening) return this.opening;
+    if (this.server?.listening) return;
+    this.opening = this.listen().finally(() => { this.opening = null; });
+    return this.opening;
+  }
+
+  async listen() {
     const identity = makeLanIdentity();
     this.fingerprint = identity.fingerprint;
     this.server = createServer({ key: identity.key, cert: identity.cert, minVersion: 'TLSv1.2' },
@@ -121,10 +145,6 @@ export class CooDockStarpostLan {
     });
     this.server.on('error', () => this.revoke());
     this.server.unref();
-    const registry = globalThis[STARPOST_LAN] ??= new Map();
-    const previous = registry.get(this.botDir);
-    if (previous && previous !== this) { await this.close(); throw new Error('STARPOST_LAN_ALREADY_REGISTERED'); }
-    registry.set(this.botDir, this);
   }
 
   setStarpostDeployment(info) {
@@ -152,7 +172,8 @@ export class CooDockStarpostLan {
 
   prepare({ botId, installationId, routeEpoch, expiresAt }) {
     this.routeEpoch = routeEpoch;
-    const endpoints = lanEndpoints(this.server.address().port);
+    const port = this.server?.address()?.port;
+    const endpoints = port ? lanEndpoints(port) : [];
     const now = this.clock();
     if (!endpoints.length || expiresAt <= now) { this.revoke(); return null; }
     const previous = this.grants.find(item => item.botId === botId && item.descriptor.installationId === installationId
@@ -204,9 +225,19 @@ export class CooDockStarpostLan {
     const registry = globalThis[STARPOST_LAN];
     if (registry?.get(this.botDir) === this) registry.delete(this.botDir);
     await Promise.all([...this.imports].map(([key, entry]) => this.clearImport(key, entry)));
-    if (!this.server?.listening) return;
-    this.server.closeAllConnections();
-    return new Promise(resolve => this.server.close(resolve));
+    await this.releaseListener();
+  }
+
+  async releaseListener() {
+    this.revoke();
+    if (this.opening) await this.opening.catch(() => {});
+    const server = this.server;
+    this.server = null;
+    this.fingerprint = null;
+    if (!server?.listening) return;
+    const closing = new Promise(resolve => server.close(resolve));
+    server.closeAllConnections();
+    await closing;
   }
 
   path(botId, installationId, id) {
@@ -297,7 +328,7 @@ export class CooDockStarpostLan {
     if (url.pathname === '/v1/services') {
       const results = await Promise.allSettled([
         this.provider(desktop),
-        readPetResource(this.world.context.cfg.petPort ?? 7797, '/api/state'),
+        this.binding.petPort().then(port => readPetResource(port, '/api/state')),
         desktop ? desktop.request('/api/worlds') : Promise.reject(new Error('Workbench unavailable')),
       ]);
       const [provider, pet, workbench] = results.map(item => item.status === 'fulfilled');
@@ -406,7 +437,7 @@ export class CooDockStarpostLan {
       end: value => {
         if (responseStatus >= 200 && responseStatus < 300) this.trackNativeSession(method, url, body);
         if (url.pathname === '/v1/health') {
-          const health = JSON.parse(String(value)); health.native_device_channel = false;
+          const health = JSON.parse(String(value)); health.native_device_channel = false; health.native_effects = false;
           value = JSON.stringify(health);
         }
         res.end(value);
@@ -442,7 +473,7 @@ export class CooDockStarpostLan {
     if (call.method === 'GET' && url.pathname === '/v1/pet/resource' && url.searchParams.get('transfer') !== 'chunks') {
       const path = url.searchParams.get('path');
       if (!['/pet', '/figure-frame', '/api/state', '/api/figures', '/api/avatar'].includes(path)) throw new MobileError('LAN_RESOURCE_PATH_INVALID');
-      const { bytes, mime } = await readPetResource(this.world.context.cfg.petPort ?? 7797, path);
+      const { bytes, mime } = await readPetResource(await this.binding.petPort(), path);
       if (bytes.length > 1024 * 1024) throw new MobileError('LAN_RESOURCE_TOO_LARGE', 413);
       return result({ mime, data: bytes.toString('base64'), sha256: sha256(bytes) });
     }
@@ -503,7 +534,7 @@ export class CooDockStarpostLan {
     try {
       if (finish) {
         if (media) return await this.write(botId, installationId, createReadStream(entry.path), total, value.mime, value.sha256);
-        return await importFigureZip(this.world.context.cfg.petPort ?? 7797, createReadStream(entry.path));
+        return await importFigureZip(await this.binding.petPort(), createReadStream(entry.path));
       }
       if (typeof value.data !== 'string' || value.data.length > 1_398_104) throw new MobileError('PET_IMPORT_CHUNK_TOO_LARGE', 413);
       const bytes = Buffer.from(value.data, 'base64');
