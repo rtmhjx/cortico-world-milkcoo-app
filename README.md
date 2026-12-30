@@ -2,14 +2,14 @@
 
 [许可范围](LICENSING.md) · [rtmhjx CLA](CLA.md) · [贡献流程](CONTRIBUTING.md)
 
-**cortico-world-milkcoo-app 4.0.0** · [AGPL-3.0-only](./LICENSE) 允许合规商用。权属完整的新增部分可[另签商业许可](./LICENSES/LicenseRef-rtmhjx-Commercial.txt)。0.6.0-beta.1 及更早已按 [MIT](./LICENSES/MIT.txt) 发布的内容保留原许可。
+**cortico-world-milkcoo-app 4.1.0** · [AGPL-3.0-only](./LICENSE) 允许合规商用。权属完整的新增部分可[另签商业许可](./LICENSES/LicenseRef-rtmhjx-Commercial.txt)。0.6.0-beta.1 及更早已按 [MIT](./LICENSES/MIT.txt) 发布的内容保留原许可。
 
-## Step 4 · 4.0.0
+## Step 4 · 4.1.0
 
 这是独立的 Cortico World。使用 Node.js 24 或更高版本和 World API 6。在目标部署的扩展目录运行以下命令。
 
 ```sh
-npm install --save-exact cortico-world-milkcoo-app@4.0.0
+npm install --save-exact cortico-world-milkcoo-app@4.1.0
 ```
 
 已有内置 `milkcoo-app` 的宿主应继续使用内置版本，避免重复注册。新装后默认关闭。[配置示例](examples/world-config.json)仅监听主机回环地址，用于在本机试用。手机直连时，在可信网络上选择手机可达的监听地址和端口，妥善保存接入密钥。

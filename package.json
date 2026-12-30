@@ -1,6 +1,6 @@
 {
   "name": "cortico-world-milkcoo-app",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "type": "module",
   "description": "CooDock World for Cortico API 6 · Step 4. Mobile chat, shared screen and camera frames, explicit capture and device outcome receipts.",
   "license": "(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)",
