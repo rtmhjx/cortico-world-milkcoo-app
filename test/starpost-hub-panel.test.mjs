@@ -41,7 +41,7 @@ async function panel(state, hidden = false) {
         await pending.promise;
       }
       const botId = ['online', 'connecting', 'retrying'].includes(state) ? '12345' : null;
-      return Response.json({ cloud: { state, botId }, handshakeBotId: botId, canManageHost: true });
+      return Response.json({ cloud: { state, botId, proofNeedsRenewal: fixture.proofNeedsRenewal }, handshakeBotId: botId, canManageHost: true });
     },
   });
   return fixture;
@@ -100,4 +100,16 @@ test('a delayed status response cannot restore the previous login or enable a di
   assert.equal(ui.nodes['begin-proof'].disabled, true);
   assert.equal(ui.nodes['complete-proof'].disabled, true);
   assert.equal(ui.timers.size, 0);
+});
+
+test('a standalone session is used only on explicit confirmation, with a renewal hint for old proofs', async () => {
+  const ui = await panel('login_required');
+  assert.equal(ui.nodes['resume-host'].hidden, false);
+  assert.ok(!ui.calls.includes('useHost'));
+  await ui.nodes['resume-host'].onclick();
+  assert.equal(ui.calls.filter(action => action === 'useHost').length, 1);
+  ui.proofNeedsRenewal = true;
+  await ui.nodes.refresh.onclick();
+  assert.equal(ui.nodes['resume-host'].hidden, true);
+  assert.match(ui.nodes.account.textContent, /重新获取 CooDock 授权证明/);
 });

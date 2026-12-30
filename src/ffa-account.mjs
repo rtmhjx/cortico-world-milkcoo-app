@@ -4,15 +4,31 @@ export function createCooDockFfaAccount(hostServices) {
   const capability = hostServices?.get('ffa-hub.login');
   if (!capability) return null;
   let serviceSession = null;
+  let revision = 0;
+
+  function invalidate() {
+    revision++;
+    serviceSession = null;
+  }
 
   async function refresh() {
+    const started = revision;
     const identity = await capability.identity();
+    if (started !== revision) return { status: 'account_changed' };
     if (identity.status !== 'ready') {
-      serviceSession = null;
+      invalidate();
       return identity;
     }
     const service = await capability.signIn();
-    serviceSession = service.status === 'ready' ? service.session : null;
+    if (started !== revision) return { status: 'account_changed' };
+    const session = service.session;
+    if (service.status === 'ready' && (session?.audience !== 'coodock' || session.scope !== 'login' ||
+        (identity.subject !== undefined && session.subject !== identity.subject) ||
+        (identity.issuer !== undefined && session.issuer !== identity.issuer))) {
+      invalidate();
+      throw new MobileError('FFA_SERVICE_SESSION_MISMATCH', 502);
+    }
+    serviceSession = service.status === 'ready' ? session : null;
     return { ...identity, serviceStatus: service.status, businessId: serviceSession?.businessId,
       ...(service.accounts ? { businessAccounts: service.accounts } : {}) };
   }
@@ -27,14 +43,18 @@ export function createCooDockFfaAccount(hostServices) {
       if (action === 'begin') return owner.begin();
       if (action === 'complete') {
         const result = await owner.complete();
-        return result.status === 'ready' ? refresh() : result;
+        if (result.status !== 'ready') return result;
+        invalidate();
+        return refresh();
       }
       if (action === 'logout') {
         await owner.logout();
-        return refresh();
+        invalidate();
+        return { status: 'login_required' };
       }
       if (action === 'choose') {
-        owner.chooseBusinessAccount(businessId);
+        await owner.chooseBusinessAccount(businessId);
+        invalidate();
         return refresh();
       }
       throw new MobileError('FFA_HOST_LOGIN_ACTION_UNKNOWN', 400);

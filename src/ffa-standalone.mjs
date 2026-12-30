@@ -1,6 +1,7 @@
 import { createCooDockFfaAccount } from './ffa-account.mjs';
 import { createFfaHostLogin } from './ffa-host-login.mjs';
 import { ffaTransport } from './ffa-transport.mjs';
+import { MobileError } from './store.mjs';
 
 const sessionKey = 'MILKCOO_FFA_HOST_SESSION';
 const worldId = 'milkcoo-app';
@@ -22,9 +23,13 @@ export function createStandaloneFfaAccount(context, fetchImpl = fetch) {
         catch { return null; }
       },
       save(session) {
-        context.storeSecret(sessionKey, session
-          ? Buffer.from(JSON.stringify(session)).toString('base64url')
-          : 'none');
+        const encoded = session ? Buffer.from(JSON.stringify(session)).toString('base64url') : 'none';
+        try {
+          context.storeSecret(sessionKey, encoded);
+          if (context.secret(sessionKey) !== encoded) throw new Error();
+        } catch {
+          throw new MobileError('FFA_HOST_SECRET_STORAGE_UNAVAILABLE', 503);
+        }
       },
     },
   });

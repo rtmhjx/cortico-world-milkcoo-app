@@ -772,9 +772,20 @@ export class TinaMobileWorld {
         const deployment = this.starpostLan?.deployment;
         send(res, 200, { cloud: cloud?.status() ?? { state: 'unavailable' },
           handshakeBotId: deployment?.expiresAt > Date.now() ? deployment.botId : null,
-          canManageHost: Boolean(cloud?.account?.canManage) }); return;
+          canManageHost: Boolean(cloud && this.ffaAccount?.canManage) }); return;
       }
       if (!cloud) throw new MobileError('DOCK_CLOUD_UNAVAILABLE', 503);
+      if (input?.action === 'useHost') {
+        const account = this.ffaAccount;
+        if (!account?.canManage) throw new MobileError('FFA_HOST_LOGIN_OWNER_REQUIRED', 403);
+        const generation = cloud.generation;
+        const state = await account.refresh();
+        if (generation !== cloud.generation) throw new MobileError('DOCK_CLOUD_LOGIN_CHANGED', 409);
+        if (state.serviceStatus !== 'ready' || account !== this.ffaAccount || cloud !== this.dockChannel)
+          throw new MobileError('FFA_HOST_LOGIN_REQUIRED', 409);
+        await cloud.useHostLogin(account);
+        send(res, 200, cloud.status()); return;
+      }
       if (input?.action === 'beginProof') { send(res, 200, cloud.proofLink()); return; }
       if (input?.action === 'completeProof') { send(res, 200, await cloud.loginWithProof(input.proof)); return; }
       if (input?.action === 'logout') { send(res, 200, await cloud.logoutCloud()); return; }
@@ -832,9 +843,23 @@ export class TinaMobileWorld {
       try {
         if (input.method === 'ffaHub') {
           if (!this.ffaAccount) throw new MobileError('FFA_HOST_LOGIN_UNCONFIGURED', 404);
-          const result = await this.ffaAccount.control(input.input?.action, input.input?.businessId);
-          if (this.context.hostServices?.get('ffa-hub.login') && result.serviceStatus === 'ready' &&
-              ['complete', 'choose'].includes(input.input?.action)) await this.dockChannel?.useHostLogin();
+          const account = this.ffaAccount;
+          const action = input.input?.action;
+          let result;
+          try {
+            result = await account.control(action, input.input?.businessId);
+          } finally {
+            const cloud = this.dockChannel;
+            if (cloud?.account === account) {
+              const changed = account.canManage && (action === 'logout' || action === 'choose' ||
+                (action === 'complete' && result?.status !== 'pending'));
+              const cached = cloud.hostSession;
+              const stale = action === 'status' && cached && result && result.status !== 'account_changed' &&
+                (result.serviceStatus !== 'ready' || (result.subject && result.subject !== cached.subject) ||
+                  result.businessId !== cached.businessId);
+              if (changed || stale) await cloud.hostLoginChanged(action === 'logout' || result?.status === 'login_required');
+            }
+          }
           send(res, 200, result);
         } else send(res, 200, await this.ecosystem.invoke(input.method, input.input));
       }

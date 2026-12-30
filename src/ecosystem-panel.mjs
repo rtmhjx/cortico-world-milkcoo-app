@@ -23,7 +23,13 @@ ${ffaAccount ? `(() => {
     if(begin)begin.hidden=data.status==='ready';if(logout)logout.hidden=data.status!=='ready';
     status.textContent=data.status==='ready' ? (data.displayName||data.subject)+(data.serviceStatus==='ready'?' · CooDock 服务已登录':data.serviceStatus==='business_account_required'?' · 请选择业务号':' · CooDock 服务需要单独授权') : '尚未登录 FFA Hub';
     if(!get('choices'))return;get('choices').replaceChildren();
-    for(const account of data.businessAccounts||[]){const b=document.createElement('button');b.textContent=account;b.onclick=async()=>{try{show(await request('choose',account));}catch(e){status.textContent=e.message;}};get('choices').append(b);}
+    for(const account of data.businessAccounts||[]){
+      const id=typeof account==='string'?account:account?.businessId||account?.id;
+      if(typeof id!=='string'||!id)continue;
+      const b=document.createElement('button');b.textContent=account.nickname||id;
+      b.onclick=async()=>{try{show(await request('choose',id));}catch(e){status.textContent=e.message;}};
+      get('choices').append(b);
+    }
   }
   request('status').then(show).catch(e=>{status.textContent=e.message;});
   if(logout)logout.onclick=async()=>{try{clearTimeout(timer);show(await request('logout'));}catch(e){status.textContent=e.message;}};

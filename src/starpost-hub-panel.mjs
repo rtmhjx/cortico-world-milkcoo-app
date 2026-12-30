@@ -33,7 +33,7 @@ export function starpostHubPanel(nonce, template, deployment) {
     '<p id="account">正在查询 FFA Hub 登录…</p><p id="cloud">正在查询阿里云通道…</p>' +
     '<select id="business" aria-label="FFA Hub 业务号" hidden></select> <button id="choose" hidden>选用业务号</button> ' +
     '<button id="signin" hidden>同宿主登录</button> <button id="complete" hidden>完成桌面登录</button> ' +
-    '<button id="resume-host" hidden>使用当前宿主登录</button> <a href="/_coo/ecosystem">共同登录设置</a>' +
+    '<button id="resume-host" hidden>用当前 FFA 账号连接云通道</button> <a href="/_coo/ecosystem">共同登录设置</a>' +
     '<p><button id="begin-proof" type="button" disabled>获取 CooDock 授权证明</button> <a id="proof-link" target="_blank" rel="noopener noreferrer" hidden>在 FFA Hub 生成证明</a></p>' +
     '<p><label for="proof">粘贴一次性证明</label> <input id="proof" type="password" autocomplete="off" maxlength="8192"> ' +
     '<button id="complete-proof" type="button" disabled>连接阿里云</button> <button id="cloud-logout" type="button" disabled>退出阿里云通道</button></p></section>' +
@@ -64,12 +64,14 @@ function showCloud({cloud, handshakeBotId, canManageHost}) {
   get('handshake').textContent = handshakeBotId ? '同进程星邮握手 · Bot ' + handshakeBotId : '等待同进程星邮 Bot 握手';
   get('cloud').textContent = '阿里云' + (cloud.cloudOrigin ? ' ' + cloud.cloudOrigin : '') + ' · ' + (cloudStates[cloud.state] || '查询中') +
     (cloud.lastError ? ' · ' + cloud.lastError : '');
-  get('account').textContent = cloud.authSource === 'ffa_local' ? 'FFA Hub · CooDock 授权证明登录' :
+  get('account').textContent = cloud.proofNeedsRenewal ?
+    '请为当前设备和安装重新获取 CooDock 授权证明。若改用 FFA 账号，请先退出云通道。' :
+    cloud.authSource === 'ffa_local' ? 'FFA Hub · CooDock 授权证明登录' :
     cloud.authSource === 'host_login' ? 'FFA Hub · 同宿主 CooDock 已登录' :
     hostAccount?.serviceStatus === 'ready' ? 'FFA Hub · 宿主已登录，可用于连接 CooDock' :
     hostAccount?.status === 'ready' ? 'FFA Hub · 宿主已登录，请确认 CooDock 授权或使用一次性证明' : 'FFA Hub · 等待登录';
   get('signin').hidden = !canManageHost || hostAccount?.serviceStatus === 'ready';
-  get('resume-host').hidden = !canManageHost || hostAccount?.serviceStatus !== 'ready' || cloud.state !== 'login_required';
+  get('resume-host').hidden = cloud.proofNeedsRenewal || !canManageHost || hostAccount?.serviceStatus !== 'ready' || cloud.state !== 'login_required';
   get('begin-proof').disabled = !cloud.botId;
   get('complete-proof').disabled = !cloud.botId;
   get('cloud-logout').disabled = cloud.state === 'unavailable' || cloud.state === 'stopped';
@@ -134,7 +136,7 @@ async function complete() {
   showAccount(result);
 }
 click('complete', complete);
-click('resume-host', complete);
+click('resume-host', () => cloudAuth('useHost'));
 click('choose', async () => showAccount(await ffa('choose',get('business').value)));
 click('begin-proof', async () => {
   const {authorizationUrl} = await cloudAuth('beginProof');

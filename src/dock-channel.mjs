@@ -19,6 +19,7 @@ export class CooDockCloudChannel {
       throw new TypeError('Invalid CooDock cloud origin');
     this.lan = lan;
     this.context = context;
+    this.initialAccount = account;
     this.account = account;
     this.origin = url.origin;
     this.fetcher = fetcher;
@@ -64,10 +65,16 @@ export class CooDockCloudChannel {
     return identity ? JSON.stringify([identity.botId, identity.botSubject, identity.installationId, identity.routeEpoch]) : null;
   }
 
+  proofMatches(identity) {
+    return Boolean(identity && this.local && this.local.installationId === identity.installationId &&
+      this.local.deviceId === this.deviceId && this.local.expiresAt > this.clock());
+  }
+
   status() {
     const identity = this.routeIdentity();
     const active = this.active;
-    return { state: this.state, cloudOrigin: this.origin, authSource: active?.auth.source ?? this.authSource ?? null,
+    return { state: this.state, proofNeedsRenewal: Boolean(this.local && identity && !this.proofMatches(identity)),
+      cloudOrigin: this.origin, authSource: active?.auth.source ?? this.authSource ?? null,
       ownerSubject: active?.auth.subject ?? null, botId: identity?.botId ?? null,
       installationId: identity?.installationId ?? null, leaseId: active?.leaseId ?? null,
       lastError: this.lastError, connectedAt: active?.connectedAt ?? null };
@@ -108,10 +115,11 @@ export class CooDockCloudChannel {
       throw new MobileError('DOCK_CLOUD_LOGIN_CHANGED', 409);
     }
     const previous = this.local;
-    const session = { token, subject: result.subject, expiresAt: result.expiresAt };
+    const session = { token, subject: result.subject, expiresAt: result.expiresAt, installationId, deviceId };
     try { this.saveSession(session); }
     catch (error) { await this.revokeLocal(token); throw error; }
     this.local = session;
+    this.hostSession = null;
     this.paused = false;
     this.authSource = 'ffa_local';
     await this.reconfigure(true);
@@ -125,6 +133,7 @@ export class CooDockCloudChannel {
     this.saveSession({ paused: true });
     this.local = null;
     this.paused = true;
+    this.hostSession = null;
     this.authSource = null;
     this.state = 'login_required';
     await this.reconfigure(true);
@@ -132,11 +141,24 @@ export class CooDockCloudChannel {
     return this.status();
   }
 
-  async useHostLogin() {
+  async useHostLogin(account = this.account) {
+    if (!account) throw new MobileError('FFA_HOST_LOGIN_UNCONFIGURED', 409);
+    if (this.local) throw new MobileError('DOCK_CLOUD_LOGOUT_REQUIRED', 409);
     if (this.paused) this.saveSession({});
+    this.loginAttempt = null;
+    this.account = account;
     this.paused = false;
+    await this.hostLoginChanged();
+  }
+
+  // Invalidate the old service token even if acquiring the next one fails.
+  // A proof-based channel and the phone's direct connection have separate grants.
+  async hostLoginChanged(signedOut = false) {
+    if (signedOut) this.account = this.initialAccount;
     this.hostSession = null;
     this.hostRetryAt = 0;
+    if (this.local || this.paused) return;
+    this.authSource = null;
     await this.reconfigure(true);
   }
 
@@ -207,18 +229,26 @@ export class CooDockCloudChannel {
   async credentials() {
     if (this.paused) return null;
     const now = this.clock();
+    if (this.local) {
+      // Prior versions saved no binding. Require a fresh proof rather than
+      // sending those credentials to an unverified installation.
+      if (!this.proofMatches(this.routeIdentity())) return null;
+      return { ...this.local, source: 'ffa_local' };
+    }
     if (this.account && (!this.hostSession || this.hostSession.expiresAt - now <= REFRESH_EARLY) &&
         now >= (this.hostRetryAt ?? 0)) {
+      const started = this.generation;
       this.hostRetryAt = now + RENEW_EVERY;
       const state = await this.account.refresh().catch(() => null);
+      if (this.generation !== started || this.paused) return null;
       const session = this.account.serviceSession();
       if (state?.serviceStatus === 'ready' && session?.audience === 'coodock' && session.scope === 'login' &&
           typeof session.accessToken === 'string' && typeof session.subject === 'string' && session.expiresAt > this.clock()) {
-        this.hostSession = { source: 'host_login', token: session.accessToken, subject: session.subject, expiresAt: session.expiresAt };
+        this.hostSession = { source: 'host_login', token: session.accessToken, subject: session.subject,
+          businessId: session.businessId, expiresAt: session.expiresAt };
       } else this.hostSession = null;
     }
     if (this.hostSession?.expiresAt > this.clock()) return this.hostSession;
-    if (this.local?.expiresAt > this.clock()) return { ...this.local, source: 'ffa_local' };
     return null;
   }
 
@@ -327,7 +357,7 @@ export class CooDockCloudChannel {
           // re-authentication or lease deadline needs a timer while offline.
           const { signal } = this.waiter;
           const next = Math.min(identity?.expiresAt ?? Infinity,
-            identity && !this.paused && this.account ? this.hostRetryAt : Infinity);
+            identity && !this.paused && !this.local && this.account ? this.hostRetryAt : Infinity);
           if (Number.isFinite(next)) {
             const ms = Math.max(1, Math.min(next - this.clock(), 2_147_483_647));
             await delay(ms, undefined, { signal, ref: false }).catch(() => {});
@@ -353,7 +383,14 @@ export class CooDockCloudChannel {
           if (auth?.source === 'host_login') {
             this.hostSession = null;
             this.hostRetryAt = this.clock() + REFRESH_EARLY;
-          } else if (auth?.token === this.local?.token) this.local = null;
+          } else if (auth?.source === 'ffa_local' && auth.token === this.local?.token) {
+            // Never fall through to a different owner's host login after a rejected proof.
+            this.local = null;
+            this.paused = true;
+            this.authSource = null;
+            try { this.saveSession({ paused: true }); }
+            catch { this.lastError = 'DOCK_CLOUD_SECRET_STORAGE_UNAVAILABLE'; }
+          }
         }
         if (this.active) {
           const active = this.active;

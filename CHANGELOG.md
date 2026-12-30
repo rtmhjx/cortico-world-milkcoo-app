@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Standalone FFA Hub login can now connect to the CooDock channel on explicit local confirmation. Changing accounts or signing out discards the old host lease. Direct phone access keeps its own credential.
+- One-time proof sessions are tied to the original installation and device. Older saved proofs without this information need a new confirmation. Thanks to [insomnic-Evan for the pairing and account separation feedback](https://github.com/rtmhjx/cortico-world-milkcoo-app/pull/1).
+
 ## 4.0.0 — Step 4 CooDock World · 2026-12-30
 
 - **Upgrade scope**. The standalone World retains `milkcoo-app`, `coodock_use`, Cortico API 6 and Node.js 24+. The npm archive excludes mobile binaries and per-device pairing material. Existing mobile applications keep their own versions.
