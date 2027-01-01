@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.2.0 · 2027-01-01
+
+- The World now ships both unpaired Android v95 templates. Companion connects to the desktop. Workbench adds the on-device ARM64 runtime. The Android application ID and both existing download paths are unchanged.
+- The device panel shows the installed template version, variant and size. The service accounts and relay panels offer only the variants present. Existing direct connections work without local installers.
+- Downloads check the selected template's byte length and SHA-256 before adding any connection data. Only the two named public templates are packaged. Personalized APKs stay local.
+- Android v95 adds a smaller translucent edge pose, inward drag and tap to restore, and prioritized pet resources during startup. Both public builds omit private updates, service credentials and the preset telemetry endpoint.
+
 ## 4.1.0
 
 - Standalone FFA Hub login can now connect to the CooDock channel on explicit local confirmation. Changing accounts or signing out discards the old host lease. Direct phone access keeps its own credential.

@@ -2,21 +2,31 @@
 
 [许可范围](LICENSING.md) · [rtmhjx CLA](CLA.md) · [贡献流程](CONTRIBUTING.md)
 
-**cortico-world-milkcoo-app 4.1.0** · [AGPL-3.0-only](./LICENSE) 允许合规商用。权属完整的新增部分可[另签商业许可](./LICENSES/LicenseRef-rtmhjx-Commercial.txt)。0.6.0-beta.1 及更早已按 [MIT](./LICENSES/MIT.txt) 发布的内容保留原许可。
+**cortico-world-milkcoo-app 4.2.0** · [AGPL-3.0-only](./LICENSE) 允许合规商用。权属完整的新增部分可[另签商业许可](./LICENSES/LicenseRef-rtmhjx-Commercial.txt)。0.6.0-beta.1 及更早已按 [MIT](./LICENSES/MIT.txt) 发布的内容保留原许可。
 
-## Step 4 · 4.1.0
+## World 4.2.0 · CooDock Android 95
 
-这是独立的 Cortico World。使用 Node.js 24 或更高版本和 World API 6。在目标部署的扩展目录运行以下命令。
+需要 Node.js 24 或更高版本和 World API 6。在电脑端扩展市场搜索 `cortico-world-milkcoo-app`，选择 4.2.0。已有独立版的部署可直接更新，按提示重启宿主后检查 World 总览。原有的 `milkcoo-app` 设置和通道 ID 沿用。
+
+手动管理 npm 依赖的部署可在目标扩展目录运行以下命令。
 
 ```sh
-npm install --save-exact cortico-world-milkcoo-app@4.1.0
+npm install --save-exact cortico-world-milkcoo-app@4.2.0
 ```
 
 已有内置 `milkcoo-app` 的宿主应继续使用内置版本，避免重复注册。新装后默认关闭。[配置示例](examples/world-config.json)仅监听主机回环地址，用于在本机试用。手机直连时，在可信网络上选择手机可达的监听地址和端口，妥善保存接入密钥。
 
-本次版本号只对应 World。没有捆绑或重发 Android、iOS 客户端或专属配对包，移动应用的签名、版本与可用功能单独核对。已安装客户端可继续手动直连。可选模板及兼容限制见[客户端说明](client/README.md)。
+### 安装 Android v95
 
-### 主线新增的 FFA Hub 连接方式（尚未发版）
+npm 包随附两款未配对的模板。也可从 [GitHub Release](https://github.com/rtmhjx/cortico-world-milkcoo-app/releases/tag/v4.2.0) 下载同一份通用 APK，手动连接电脑。完整性信息见 [Android 版本清单](client/android.json)。
+
+1. 启用 World，打开「手机安装与连接指南 → 安卓手机」。日常连接电脑选 **Companion**，需要在 ARM64 手机上运行本地工作台选 **Workbench**。
+2. 从主机设备页下载的是**专属包**，生成时才写入本机连接信息。请只传到自己的设备，勿转发。GitHub 上的通用包没有个人配对数据。
+3. 两版的应用 ID 都是 `net.tina.coodock`，构建号都是 95。它们会相互覆盖。更新前请核对签名并备份数据。已经安装同构建号私有工作台的用户，无需为更新 World 重装手机应用。
+
+v95 支持将悬浮小人甩向屏幕两边，收起后半透明显示。沿边拖动可移位，轻点或向内拉可展开。两款公开版均不含私有更新服务配置和预设统计地址。[安装说明与版本区别](client/README.md)
+
+### FFA Hub 连接方式
 
 没有宿主登录服务时，在本机的「星邮 × CooDock」面板登录 FFA Hub，核对短码并选择业务号。等 Bot 完成握手后，点击「用当前 FFA 账号连接云通道」。独立登录只在本次运行中启用这条云连接，重启后需要再次确认。已有宿主登录服务的部署仍可沿用宿主提供的 CooDock 授权。
 
@@ -33,7 +43,7 @@ npm install --save-exact cortico-world-milkcoo-app@4.1.0
 
 ### 历史版本与客户端能力
 
-下列客户端记录按原版本保留。可选功能取决于已安装的移动应用和服务，当前 npm 包不提供应用安装文件。
+下列客户端记录按原版本保留。可选功能取决于已安装的移动应用和服务，本版随附的 Android v95 信息以文首的安装说明为准。
 
 > 2026-11-14 表情存储修复：表情图片与索引仅写入本 World 的 `milkcoo_app/stickers/`。不自动发现、读取或改写 QQ 等其他 World 的表情目录。兼容读取 CooDock 自己旧的 `milkcoo_app/sticker-index.json`，只保留图片实际存在于自己目录的条目；旧索引不改写。其他 World 的表情需由使用者先显式导出，再通过手机表情上传导入 CooDock。此前已写进其他 World 的文件不自动回滚或删除。
 
@@ -59,7 +69,7 @@ npm install --save-exact cortico-world-milkcoo-app@4.1.0
 
 特别鸣谢：**墨韵瞳**，感谢对奶coo iOS 构建与测试的帮助。
 
-手机通道默认使用 7801，每套部署有各自的接入密钥和数据库。已安装的客户端可手动连接。新安装的公开 World 不携带手机应用。
+手机通道默认使用 7801，每套部署有各自的接入密钥和数据库。已安装的客户端可手动连接。本版只随附通用 Android 模板。iOS 材料仍需自行准备。
 
 ## 手机通道 World
 
@@ -89,7 +99,7 @@ npm install --save-exact cortico-world-milkcoo-app@4.1.0
 
 ## 第一次使用
 
-1. 在 Coo 的「扩展 → World」中安装「移动前端coodock」，按 Coo 提示重启。首次安装后在「World 总览」启用它。启用后左侧会出现同名入口，旁边显示本机通道和公网中转状态。本版使用 World API 6 和 Node.js 24。
+1. 在 Coo 的「扩展 → World」中安装「移动前端 CooDock」，按 Coo 提示重启。首次安装后在「World 总览」启用它。启用后左侧会出现同名入口，旁边显示本机通道和公网中转状态。本版使用 World API 6 和 Node.js 24。
 2. World 启用时自动生成并保留接入密钥、打开手机通道，默认选择可用的局域网地址。它不会安装模型或其他 World。选择其他网卡或 VPN 地址时，在 World 设置中填写「手机访问的地址」，重启该 World 并重新下载手机包。
 3. 在安卓客户端的设备菜单选择「添加设备 → 手动直连」，填入手机可达的地址与接入密钥。已恢复可选模板时，主机连接页面还会显示直连和公网中转的专属出包入口。
 4. 专属包带有配对信息，请只传给自己的手机。专属包只允许从运行 Coo 的机器生成，通用 World 包不含密钥。APK 签名保护程序本体；专属连接元数据可从 APK 读出。已被其他电脑连接器使用过的密钥不能再绑定此 World。公网中转只覆盖对话、消息同步和档位允许的媒体，Coo 控制台等主机直连功能仍需局域网或 VPN。
@@ -224,7 +234,7 @@ node ../Cortico/node_modules/vitest/vitest.mjs run --config test/vitest.api6.con
 
 以下集成测试在缺少相应输入时会说明跳过原因。
 
-- 按[客户端说明](client/README.md)将匹配的历史安装模板放入 `client/` 可验证 Android 和 iOS 下载流程。测试不会自动下载安装包。
+- Git 克隆不包含 APK。按[客户端说明](client/README.md)将两份通用模板放入 `client/` 后，用 `npm run check:android` 和 `npm run test:offline` 验证分发清单与本机下载流程。测试不会自动下载客户端。
 - 同级的 `coo-world/`、`auth-adapter/` 和 `paid-relay/` 分别用于跨版本共存、源码比对和 Python 中转联调。`COODOCK_OFFLINE_TEST=1` 关闭中转与局域网联调，局域网测试须显式设置 `COODOCK_TEST_LAN=1`。
 - 手机键盘测试读取同级 `coo-lite/android/app/src/main/assets/pet-keyboard.mjs`。也可设置 `COODOCK_PHONE_FLOOR` 指向本地 Android 源文件，指定路径无效时测试会失败。
 

@@ -1,8 +1,11 @@
 import { existsSync } from 'node:fs';
 
-// Optional, checksum-locked templates from the public 0.6.0-beta.1 package.
-export const companion = new URL('../client/CooDock-0.6.0-beta.1-companion-debug.apk', import.meta.url);
-export const workbench = new URL('../client/CooDock-0.6.0-beta.1-workbench-debug.apk', import.meta.url);
+import { clientTemplates } from '../src/client-templates.mjs';
+import release from '../client/android.json' with { type: 'json' };
+
+const clients = clientTemplates();
+export const companion = clients.companion?.path ?? new URL('../client/' + release.companion.file, import.meta.url);
+export const workbench = clients.workbench?.path ?? new URL('../client/' + release.workbench.file, import.meta.url);
 export const iosSource = new URL('../client/MilkCoo-iOS-0.2.2-source.zip', import.meta.url);
 export const iosUnsigned = new URL('../client/MilkCoo-unsigned-0.2.2.ipa', import.meta.url);
 

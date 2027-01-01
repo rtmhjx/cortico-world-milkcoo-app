@@ -181,10 +181,10 @@ const relayErrors = {
   RELAY_BINDING_BUSY: '正在绑定电脑，请稍后再试。',
   RELAY_AUTH_REJECTED: '中转拒绝绑定。请检查密钥是否有效，或是否已在另一处绑定电脑。',
   RELAY_SECRET_STORAGE_UNAVAILABLE: '无法保存电脑连接凭据，请检查 Coo 的本机密钥存储。',
-  APP_NOT_AVAILABLE: '所选安卓安装包模板不可用。',
+  APP_NOT_AVAILABLE: '所选安卓模板缺失或校验失败，请重新安装官方 World 包。',
 };
 function relayApkPanel(nonce, state, android, message = '') {
-  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>公网中转 · 移动前端coodock</title>
+  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>公网中转 · 移动前端 CooDock</title>
   <style>body{background:#101917;color:#eef6ee;font:16px/1.7 system-ui,sans-serif;max-width:720px;margin:auto;padding:32px 20px}section{background:#1a2823;border-radius:18px;padding:22px}p{color:#b4c6bb}input[type=password]{display:block;width:100%;max-width:420px;box-sizing:border-box;padding:11px;border:1px solid #66887b;border-radius:8px;background:#10211c;color:#eef6ee;font:inherit}button,a{display:inline-block;margin:8px 8px 8px 0;padding:10px 16px;border:0;border-radius:9px;background:#66dcaf;color:#071d15;font-weight:700;text-decoration:none}.msg{color:#ffcf91}small{color:#b4c6bb}</style>
   <a href="/_coo/devices">返回手机连接</a><a href="${PUBLIC_HOME}" rel="noreferrer">前往公网主页</a><a href="${PUBLIC_RELAY_ORIGIN}/welcome" rel="noreferrer">备用领取入口</a>
   <h1>公网中转专属 APK</h1><section><p>${relayStatusText[state] ?? relayStatusText.unbound}</p>
@@ -436,8 +436,8 @@ export class TinaMobileWorld {
   }
   get stickerLibrary() { return this.stickers ??= new SharedStickerLibrary(this.context); }
   get bottleBridge() { return this.bottle ??= new BottleBridge(this.modelControl); }
-  printClient(app, connection) {
-    const template = readTemplate(app);
+  async printClient(app, connection) {
+    const template = await readTemplate(app);
     const handoff = this.ecosystem.createBootstrapHandoff();
     const ecosystem = { version: 1, services: this.ecosystem.catalog().services, ...(handoff ? { handoff } : {}) };
     return addBootstrap(template, { ...connection, ecosystem });
@@ -835,7 +835,7 @@ export class TinaMobileWorld {
       if (url.pathname === '/_coo/ecosystem' && req.method === 'GET') {
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options': 'DENY',
           'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'" });
-        res.end(ecosystemPanel(this.ecosystem.catalog(), this.panelNonce, this.ffaAccount)); return;
+        res.end(ecosystemPanel(this.ecosystem.catalog(), this.panelNonce, this.ffaAccount, this.clients.android)); return;
       }
       if (req.method !== 'POST' || req.headers['x-coo-panel'] !== this.panelNonce || req.headers.origin !== `http://${req.headers.host.toLowerCase()}`)
         throw new MobileError('PANEL_UNAUTHORIZED', 403);
@@ -915,7 +915,7 @@ export class TinaMobileWorld {
         sendRelayApkPanel(res, this.panelNonce, relay.state, android, '请输入有效的公网中转密钥并选择安装包。', 400); return;
       }
       try {
-        const bytes = this.printClient(this.clients[variant], { relay: { origin: PUBLIC_RELAY_ORIGIN, key } });
+        const bytes = await this.printClient(this.clients[variant], { relay: { origin: PUBLIC_RELAY_ORIGIN, key } });
         await relay.bind(key);
         res.writeHead(200, { 'content-type': 'application/vnd.android.package-archive',
           'content-disposition': `attachment; filename="CooDock-${variant}-relay-personal.apk"`,
@@ -1006,7 +1006,7 @@ export class TinaMobileWorld {
           bootstrap = { ...bootstrap, preloadedWorlds: merged };
         }
       } catch { /* Keep built-in preloaded worlds if live desktop query is unavailable. */ }
-      const bytes = this.printClient(app, bootstrap);
+      const bytes = await this.printClient(app, bootstrap);
       res.writeHead(200, { 'content-type': 'application/vnd.android.package-archive', 'content-disposition': `attachment; filename="${app.filename}-personal.apk"`, 'cache-control': 'no-store', 'content-length': bytes.length });
       res.end(bytes); return;
     }

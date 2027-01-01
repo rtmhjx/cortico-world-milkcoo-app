@@ -1,8 +1,8 @@
 {
   "name": "cortico-world-milkcoo-app",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "type": "module",
-  "description": "CooDock World for Cortico API 6 · Step 4. Mobile chat, shared screen and camera frames, explicit capture and device outcome receipts.",
+  "description": "移动前端 CooDock · 安卓 v95 轻量版和 ARM64 工作台，支持手机聊天、桌宠和设备回执。",
   "license": "(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)",
   "keywords": [
     "cortico-world",
@@ -21,7 +21,7 @@
   "cortico": {
     "kind": "world",
     "api": 6,
-    "displayName": "移动前端coodock",
+    "displayName": "移动前端 CooDock",
     "describe": "describe.json",
     "tags": [
       "im",
@@ -32,12 +32,12 @@
     ],
     "locales": {
       "zh": {
-        "displayName": "移动前端coodock",
-        "description": "Step 4 手机通道。支持私聊、世界聊天、共享帧查询、明确申请采集与设备回执。移动客户端单独安装。"
+        "displayName": "移动前端 CooDock",
+        "description": "手机直连、世界聊天、共享帧、授权采集与设备回执。含 CooDock v95 轻量版及 ARM64 工作台安装模板。"
       },
       "en": {
-        "displayName": "移动前端coodock",
-        "description": "Step 4 phone channel for private chat, public rooms, shared frames, explicit capture and device receipts. Install the mobile client separately."
+        "displayName": "CooDock Mobile",
+        "description": "Mobile chat, shared frames, explicit capture and receipts. Includes CooDock v95 Companion and ARM64 Workbench templates."
       }
     },
     "icon": "assets/icon.png"
@@ -50,6 +50,9 @@
     "client/iOS-Guide.html",
     "client/iOS-AltStore-Guide.html",
     "client/README.md",
+    "client/android.json",
+    "client/CooDock-0.6.0-beta.25-companion-release.apk",
+    "client/CooDock-0.6.0-beta.25-workbench-release.apk",
     "examples",
     "ENV_PROMPT.md",
     "README.md",
@@ -70,7 +73,8 @@
     "test": "node --test test/*.test.mjs",
     "test:offline": "node --import ./test/fixtures/loopback-only.mjs --test test/*.test.mjs",
     "check": "node --check src/world.mjs && node --check src/store.mjs",
-    "check:licenses": "node scripts/check-licensing.mjs --pack"
+    "check:licenses": "node scripts/check-licensing.mjs --pack",
+    "check:android": "node scripts/check-android.mjs"
   },
   "author": {
     "name": "rtmhjx",

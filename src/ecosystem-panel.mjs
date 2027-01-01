@@ -1,7 +1,7 @@
 const esc = text => String(text ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
 /** Owner control page on the existing World listener, separate from native App service frontends. */
-export function ecosystemPanel(catalog, nonce, ffaAccount) {
+export function ecosystemPanel(catalog, nonce, ffaAccount, android = []) {
   const ready = catalog.providers.some(provider => provider.id === 'ins-identity' && provider.state === 'ready');
   return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CooDock · 服务账号</title><style>body{margin:0;background:#101a23;color:#e5edef;font:16px/1.65 sans-serif}main{max-width:820px;margin:auto;padding:32px 22px}h1{font-size:30px}section{background:#192630;border:1px solid #34464e;border-radius:18px;padding:20px;margin:16px 0}small{color:#a9bcb9}button,a{background:#c3dbca;color:#14291d;border:0;border-radius:10px;padding:12px 18px;font-size:15px;text-decoration:none;cursor:pointer}button:disabled{opacity:.45}pre{white-space:pre-wrap}</style>
@@ -10,7 +10,7 @@ ${catalog.services.map(service => `<section><h2>${esc(service.title)}</h2><p>${s
 ${ffaAccount ? `<section><h2>FFA Hub 社区账号</h2><p id="ffa-status" role="status">正在查询登录状态…</p>
 ${ffaAccount.canManage ? '<button id="ffa-begin">登录 FFA Hub</button> <button id="ffa-logout" hidden>退出宿主账号</button><div id="ffa-choices"></div><p id="ffa-verify" hidden><a id="ffa-link" target="_blank" rel="noopener noreferrer">打开 FFA Hub 确认</a> 短码 <strong id="ffa-code"></strong></p>' : ''}</section>` : ''}
 <section><h2>共同登录</h2><p>${ready ? '认证提供方已接入。' : '等待星邮提供方接入；当前仍使用各服务自己的真实会话。'}</p><button id="login" ${ready ? '' : 'disabled'}>开始登录</button><pre id="status" role="status"></pre></section>
-<p><a href="/_coo/install.apk">打印原生服务 App</a> <a href="/_coo/install-workbench.apk">打印完整工作台</a></p></main>
+<p>${android.map(app => `<a href="${esc(app.route)}">下载 ${esc(app.label)} 专属包</a>`).join(' ') || '<a href="/_coo/devices">手机连接指南</a>'}</p></main>
 <script>document.getElementById('login').onclick=async()=>{const out=document.getElementById('status');out.textContent='正在连接…';try{const r=await fetch('/_coo/ecosystem-control',{method:'POST',headers:{'Content-Type':'application/json','x-coo-panel':${JSON.stringify(nonce)}},body:JSON.stringify({method:'login',input:{providerId:'ins-identity',action:'begin'}})});const data=await r.json();if(!r.ok)throw Error(data.error||'登录暂不可用');if(data.authorizationUrl){const url=new URL(data.authorizationUrl);if(url.protocol!=='https:')throw Error('认证地址不可用');location.assign(url.href);}else out.textContent='认证已开始，请按认证提供方完成登录。';}catch(e){out.textContent=e.message;}};
 ${ffaAccount ? `(() => {
   const get=id=>document.getElementById('ffa-'+id), status=get('status'), begin=get('begin'), logout=get('logout');

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 export const WORLD_ID = 'milkcoo-app';
 export const LEGACY_WORLD_ID = 'milkcoo_app';
-export const WORLD_LABEL = '移动前端coodock';
+export const WORLD_LABEL = '移动前端 CooDock';
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -144,6 +144,6 @@ export function migrateWorldIdentity(context) {
     context.persist(legacy);
     if (!isRecord(readObject(configPath)?.worlds?.[WORLD_ID])) throw new Error('World configuration readback failed');
   } catch {
-    throw new Error('移动前端coodock：旧配置、可见性或提示词未能安全迁移，请先关闭此部署的其他实例并检查文件。');
+    throw new Error('移动前端 CooDock：旧配置、可见性或提示词未能安全迁移，请先关闭此部署的其他实例并检查文件。');
   }
 }

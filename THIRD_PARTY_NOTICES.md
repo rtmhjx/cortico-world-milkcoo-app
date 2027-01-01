@@ -1,5 +1,19 @@
 # Third-party notices
 
+## CooDock Android v95 (0.6.0-beta.25)
+
+World 4.2.0 includes the unpaired Companion and ARM64 Workbench templates
+identified in [client/android.json](client/android.json). The Android clients
+are separate works. The World licensing option does not relicense their
+components. The APKs include notices for the Tina authentication adapter
+and the Starpost frontend in `assets/licenses/`, and the Android component
+license in the offline guide. Workbench includes the Node.js Mobile runtime,
+its native libraries, Cortico and the mobile workbench. See `assets/notices/`,
+`assets/runtime/UPSTREAM-MANIFEST.json` and the package license files.
+The public templates contain no device-specific pairing payload.
+
+## Earlier templates and shared dependencies
+
 The Android 0.5.0 full-workbench variant additionally embeds the Tina workbench runtime
 (the companion-only APK excludes it):
 Node.js 24 for ARM64 Android, libc++ and Cortico 0.2.8 at commit

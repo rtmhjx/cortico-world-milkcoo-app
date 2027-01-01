@@ -1,5 +1,6 @@
 src/vendor/coodock-auth-adapter/** text eol=lf
 README.md whitespace=cr-at-eol
+THIRD_PARTY_NOTICES.md whitespace=cr-at-eol
 src/starpost-lan.mjs whitespace=cr-at-eol
 src/store.mjs whitespace=cr-at-eol
 src/workbench-bridge.mjs whitespace=cr-at-eol
