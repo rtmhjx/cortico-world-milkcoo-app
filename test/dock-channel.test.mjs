@@ -13,12 +13,12 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { ffaTransport } from '../src/ffa-transport.mjs';
-import { CooDockCloudChannel } from '../src/dock-channel.mjs';
-import { CooDockStarpostLan, STARPOST_LAN } from '../src/starpost-lan.mjs';
+import { MilkCooCloudChannel } from '../src/dock-channel.mjs';
+import { MilkCooStarpostLan, STARPOST_LAN } from '../src/starpost-lan.mjs';
 import { TinaMobileWorld } from '../src/world.mjs';
 
 const relay = fileURLToPath(new URL('../../paid-relay/', import.meta.url));
-const privateRelay = process.env.COODOCK_OFFLINE_TEST === '1' ? 'Offline mode excludes upstream paid-relay Python integration'
+const privateRelay = process.env.MILKCOO_OFFLINE_TEST === '1' ? 'Offline mode excludes upstream paid-relay Python integration'
   : ['test_dock_channel.py', 'access_keys.py', 'relay_server.py'].every(file => existsSync(join(relay, file)))
   ? false : 'Optional upstream paid-relay Python fixture is absent';
 const python = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
@@ -106,7 +106,7 @@ function role(issuer, status) {
 }
 
 async function setup(t, status) {
-  const dir = await mkdtemp(join(tmpdir(), 'coodock-channel-node-'));
+  const dir = await mkdtemp(join(tmpdir(), 'milkcoo-channel-node-'));
   const upstream = await startRelay(t, dir);
   const oldOrigin = process.env.MILKCOO_DOCK_CLOUD_ORIGIN;
   process.env.MILKCOO_DOCK_CLOUD_ORIGIN = upstream.cloud;
@@ -153,8 +153,8 @@ async function setup(t, status) {
     async pushEvent(event) { events.push(event); return { cursor: events.length }; },
   });
   const lan = globalThis[STARPOST_LAN].get(world.starpostLan.botDir);
-  assert.ok(lan instanceof CooDockStarpostLan);
-  assert.ok(world.dockChannel instanceof CooDockCloudChannel);
+  assert.ok(lan instanceof MilkCooStarpostLan);
+  assert.ok(world.dockChannel instanceof MilkCooCloudChannel);
   const local = 'http://127.0.0.1:' + world.address().port;
   const panel = (action, extra = {}, nonce = world.panelNonce) => post(local, '/_coo/dock-cloud-auth',
     { action, ...extra }, { origin: local, 'x-coo-panel': nonce });
@@ -170,7 +170,7 @@ test('host login, real Python relay, LAN deployment handshake and complete phone
   assert.equal((await phone('session')).body.state, 'runtime_offline');
   const html = await (await fetch(local + '/_coo/starpost-hub')).text();
   assert.match(html, /同宿主登录/);
-  assert.match(html, /获取 CooDock 授权证明/);
+  assert.match(html, /获取 MilkCoo 授权证明/);
   assert.match(html, /阿里云通道/);
   await lan.setStarpostDeployment(deploymentInfo);
   const session = (await until(() => phone('session'), result => result.body.ready === true)).body;
@@ -257,7 +257,7 @@ test('proof login works with host login disabled, persists the scoped credential
   const old = world.dockChannel;
   await old.stop();
   assert.equal((await phone('session')).body.ready, false);
-  world.dockChannel = new CooDockCloudChannel(lan, world.context, old.account, { origin: cloud });
+  world.dockChannel = new MilkCooCloudChannel(lan, world.context, old.account, { origin: cloud });
   world.dockChannel.start();
   await until(() => phone('session'), result => result.body.ready === true);
   assert.equal((await panel('logout')).status, 200);
@@ -272,7 +272,7 @@ test('proof login works with host login disabled, persists the scoped credential
 test('resuming a paused host reports connecting while its credentials are pending', async t => {
   const pending = Promise.withResolvers();
   let saved;
-  const channel = new CooDockCloudChannel({ botDir: 'fixture' }, {
+  const channel = new MilkCooCloudChannel({ botDir: 'fixture' }, {
     cfg: { starpostBotId: botId }, secret: () => saved, storeSecret: (_, value) => { saved = value; },
   }, {
     refresh: () => pending.promise, serviceSession: () => null,
@@ -291,10 +291,10 @@ test('resuming a paused host reports connecting while its credentials are pendin
   assert.equal(channel.status().leaseId, null);
 });
 
-test('CooDock browser and transport use the same public FFAHub login URL offline', () => {
+test('MilkCoo browser and transport use the same public FFAHub login URL offline', () => {
   const now = 1_800_000_000_000;
   const deployment = { botId, installationId: 'offline-pc', routeEpoch: 1, expiresAt: now + 60_000 };
-  const channel = new CooDockCloudChannel({ botDir: 'fixture', deployment }, { cfg: {} }, null, {
+  const channel = new MilkCooCloudChannel({ botDir: 'fixture', deployment }, { cfg: {} }, null, {
     origin: 'https://relay.example.test', clock: () => now,
     fetcher: () => assert.fail('Building a login URL must not send requests'),
   });
@@ -312,8 +312,8 @@ test('CooDock browser and transport use the same public FFAHub login URL offline
 });
 
 test('offline cloud channel delivers a stored media chunk and releases its lease', { timeout: 8000 }, async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'coodock-channel-'));
-  const lan = new CooDockStarpostLan({}, dir, dir);
+  const dir = await mkdtemp(join(tmpdir(), 'milkcoo-channel-'));
+  const lan = new MilkCooStarpostLan({}, dir, dir);
   const origin = 'https://relay.example.test';
   const installationId = 'offline-pc';
   const expiresAt = Date.now() + 300_000;
@@ -325,7 +325,7 @@ test('offline cloud channel delivers a stored media chunk and releases its lease
     async refresh() { return { serviceStatus: 'ready' }; },
     serviceSession() { return { audience: 'coodock', scope: 'login', subject: 'fixture-user', accessToken: pcToken, expiresAt }; },
   };
-  const bytes = Buffer.from('CooDock offline fixture');
+  const bytes = Buffer.from('MilkCoo offline fixture');
   const sha = createHash('sha256').update(bytes).digest('hex');
   const leaseId = 'fixture-lease';
   const actions = [];
@@ -349,7 +349,7 @@ test('offline cloud channel delivers a stored media chunk and releases its lease
     if (action === 'complete') receipts.push(input);
     return Response.json({ ok: true });
   };
-  const channel = new CooDockCloudChannel(lan, { cfg: {} }, account, { origin, fetcher });
+  const channel = new MilkCooCloudChannel(lan, { cfg: {} }, account, { origin, fetcher });
   t.after(async () => {
     await channel.stop();
     await lan.close();

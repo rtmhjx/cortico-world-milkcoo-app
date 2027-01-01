@@ -1,34 +1,38 @@
-# CooDock · Step 4 手机通道
+# 奶coo · 手机与桌宠
 
 [许可范围](LICENSING.md) · [rtmhjx CLA](CLA.md) · [贡献流程](CONTRIBUTING.md)
 
-**cortico-world-milkcoo-app 4.2.0** · [AGPL-3.0-only](./LICENSE) 允许合规商用。权属完整的新增部分可[另签商业许可](./LICENSES/LicenseRef-rtmhjx-Commercial.txt)。0.6.0-beta.1 及更早已按 [MIT](./LICENSES/MIT.txt) 发布的内容保留原许可。
+**cortico-world-milkcoo-app 5.0.0** · [AGPL-3.0-only](./LICENSE) 允许合规商用。权属完整的新增部分可[另签商业许可](./LICENSES/LicenseRef-rtmhjx-Commercial.txt)。0.6.0-beta.1 及更早已按 [MIT](./LICENSES/MIT.txt) 发布的内容保留原许可。
 
-## World 4.2.0 · CooDock Android 95
+## World 5.0.0 · 奶coo Android 96
 
-需要 Node.js 24 或更高版本和 World API 6。在电脑端扩展市场搜索 `cortico-world-milkcoo-app`，选择 4.2.0。已有独立版的部署可直接更新，按提示重启宿主后检查 World 总览。原有的 `milkcoo-app` 设置和通道 ID 沿用。
+<img src="https://raw.githubusercontent.com/rtmhjx/cortico-world-milkcoo-app/v5.0.0/assets/icon.png" width="88" height="88" alt="奶coo">
+
+[预览奶coo的开场眨眼](https://raw.githubusercontent.com/rtmhjx/cortico-world-milkcoo-app/v5.0.0/docs/media/milkcoo-blink.gif)。预览会循环，手机冷启动时只播放一次。Android 12 及以上由系统控制播放时长，首页加载完成即可进入。更早的系统显示静态图。
+
+需要 Node.js 24 或更高版本和 World API 6。在电脑端扩展市场搜索「奶coo」或 `cortico-world-milkcoo-app`，选择 5.0.0。已有独立版可以直接更新。安装后请完整重启电脑端 Core，再到 World 总览确认显示「奶coo」。只刷新页面可能仍显示旧版。原有的 `milkcoo-app` 设置和通道 ID 沿用。
 
 手动管理 npm 依赖的部署可在目标扩展目录运行以下命令。
 
 ```sh
-npm install --save-exact cortico-world-milkcoo-app@4.2.0
+npm install --save-exact cortico-world-milkcoo-app@5.0.0
 ```
 
 已有内置 `milkcoo-app` 的宿主应继续使用内置版本，避免重复注册。新装后默认关闭。[配置示例](examples/world-config.json)仅监听主机回环地址，用于在本机试用。手机直连时，在可信网络上选择手机可达的监听地址和端口，妥善保存接入密钥。
 
-### 安装 Android v95
+### 安装 Android v96
 
-npm 包随附两款未配对的模板。也可从 [GitHub Release](https://github.com/rtmhjx/cortico-world-milkcoo-app/releases/tag/v4.2.0) 下载同一份通用 APK，手动连接电脑。完整性信息见 [Android 版本清单](client/android.json)。
+npm 包随附两款未配对的模板。也可从 [GitHub Release](https://github.com/rtmhjx/cortico-world-milkcoo-app/releases/tag/v5.0.0) 下载同一份通用 APK，手动连接电脑。完整性信息见 [Android 版本清单](client/android.json)。
 
 1. 启用 World，打开「手机安装与连接指南 → 安卓手机」。日常连接电脑选 **Companion**，需要在 ARM64 手机上运行本地工作台选 **Workbench**。
 2. 从主机设备页下载的是**专属包**，生成时才写入本机连接信息。请只传到自己的设备，勿转发。GitHub 上的通用包没有个人配对数据。
-3. 两版的应用 ID 都是 `net.tina.coodock`，构建号都是 95。它们会相互覆盖。更新前请核对签名并备份数据。已经安装同构建号私有工作台的用户，无需为更新 World 重装手机应用。
+3. 两款 v96 都使用 `net.tina.milkcoo`，同一台手机只需安装其中一款。与 v95 或更早的应用可以并存，新应用需重新配对、授权，本地数据不会自动迁入。只更新 World 也可以继续使用已配对的客户端。
 
-v95 支持将悬浮小人甩向屏幕两边，收起后半透明显示。沿边拖动可移位，轻点或向内拉可展开。两款公开版均不含私有更新服务配置和预设统计地址。[安装说明与版本区别](client/README.md)
+v96 支持将悬浮小人甩向屏幕两边，收起后半透明显示。沿边拖动可移位，轻点或向内拉可展开。两款公开版均不含私有更新服务配置和预设统计地址。[安装说明与版本区别](client/README.md)
 
 ### FFA Hub 连接方式
 
-没有宿主登录服务时，在本机的「星邮 × CooDock」面板登录 FFA Hub，核对短码并选择业务号。等 Bot 完成握手后，点击「用当前 FFA 账号连接云通道」。独立登录只在本次运行中启用这条云连接，重启后需要再次确认。已有宿主登录服务的部署仍可沿用宿主提供的 CooDock 授权。
+没有宿主登录服务时，在本机的「星邮 × 奶coo」面板登录 FFA Hub，核对短码并选择业务号。等 Bot 完成握手后，点击「用当前 FFA 账号连接云通道」。独立登录只在本次运行中启用这条云连接，重启后需要再次确认。已有宿主登录服务的部署仍可沿用宿主提供的 奶coo 授权。
 
 - 切换业务号会断开旧账号的云连接。退出 FFA 账号后，已通过独立授权证明建立的通道仍由「退出阿里云通道」单独管理。两种操作均保留原有手机直连密钥。
 - 使用一次性证明时，保存的凭据只供原安装和设备使用。设备标识或安装标识变更，或从缺少绑定记录的旧版升级后，请重新获取证明。要改用 FFA 账号，先退出证明登录的云通道。
@@ -37,15 +41,15 @@ v95 支持将悬浮小人甩向屏幕两边，收起后半透明显示。沿边�
 ### 从 0.6.x 升级
 
 1. 停止原实例，一致备份部署配置、连接资料与含 SQLite 的数据目录。在副本验证后再切换。需要回退时，恢复原包、原配置和配套的备份副本。
-2. 沿用 `milkcoo-app` 和 `coodock_use`。检查旧的自定义提示和调用脚本。仅 `reply_channel=mobile` 可用 `reply`，必须提供同一设备的 `device_id` 和原消息的 `in_reply_to`。回执 `queued_for_phone` 只证明主机入列。
+2. World ID 仍为 `milkcoo-app`。5.0.0 将对外工具改名为 `milkcoo_use`，请同步更新自定义提示和调用脚本。仅 `reply_channel=mobile` 可用 `reply`，必须提供同一设备的 `device_id` 和原消息的 `in_reply_to`。回执 `queued_for_phone` 只证明主机入列。
 3. `screen` 与 `camera` 只读共享帧。需要新画面时明确使用 `capture`，依赖手机的活动会话和相应授权。设备操作按 `operation_id` 追踪，区分受理和效果。详见[回执表](#设备回执和回放)。
 4. 需要隐藏通道时，先在副本上验证宿主重启后的补投行为。仅升级 World 无法修补旧 Core 的恢复逻辑。详见[手机工具和来源](#手机工具和来源)。
 
 ### 历史版本与客户端能力
 
-下列客户端记录按原版本保留。可选功能取决于已安装的移动应用和服务，本版随附的 Android v95 信息以文首的安装说明为准。
+下列客户端记录按原版本保留。可选功能取决于已安装的移动应用和服务，本版随附的 Android v96 信息以文首的安装说明为准。
 
-> 2026-11-14 表情存储修复：表情图片与索引仅写入本 World 的 `milkcoo_app/stickers/`。不自动发现、读取或改写 QQ 等其他 World 的表情目录。兼容读取 CooDock 自己旧的 `milkcoo_app/sticker-index.json`，只保留图片实际存在于自己目录的条目；旧索引不改写。其他 World 的表情需由使用者先显式导出，再通过手机表情上传导入 CooDock。此前已写进其他 World 的文件不自动回滚或删除。
+> 2026-11-14 表情存储修复：表情图片与索引仅写入本 World 的 `milkcoo_app/stickers/`。不自动发现、读取或改写 QQ 等其他 World 的表情目录。兼容读取 奶coo 自己旧的 `milkcoo_app/sticker-index.json`，只保留图片实际存在于自己目录的条目；旧索引不改写。其他 World 的表情需由使用者先显式导出，再通过手机表情上传导入 奶coo。此前已写进其他 World 的文件不自动回滚或删除。
 
 
 0.6.0-dev.2 是本地认证适配候选：公共会话／设备交接逻辑已提取到独立 auth-adapter，World 仅作兼容适配；Android 增加可替换 driver／presenter 接线。默认没有真实 Hub 驱动，仍为 pending。正式协议和登录界面由 ins 接入；各 World 不互相依赖。本轮未部署线上，构建与合成测试不代表真实账号验收。
@@ -99,7 +103,7 @@ v95 支持将悬浮小人甩向屏幕两边，收起后半透明显示。沿边�
 
 ## 第一次使用
 
-1. 在 Coo 的「扩展 → World」中安装「移动前端 CooDock」，按 Coo 提示重启。首次安装后在「World 总览」启用它。启用后左侧会出现同名入口，旁边显示本机通道和公网中转状态。本版使用 World API 6 和 Node.js 24。
+1. 在 Coo 的「扩展 → World」中安装「奶coo」，按 Coo 提示重启。首次安装后在「World 总览」启用它。启用后左侧会出现同名入口，旁边显示本机通道和公网中转状态。本版使用 World API 6 和 Node.js 24。
 2. World 启用时自动生成并保留接入密钥、打开手机通道，默认选择可用的局域网地址。它不会安装模型或其他 World。选择其他网卡或 VPN 地址时，在 World 设置中填写「手机访问的地址」，重启该 World 并重新下载手机包。
 3. 在安卓客户端的设备菜单选择「添加设备 → 手动直连」，填入手机可达的地址与接入密钥。已恢复可选模板时，主机连接页面还会显示直连和公网中转的专属出包入口。
 4. 专属包带有配对信息，请只传给自己的手机。专属包只允许从运行 Coo 的机器生成，通用 World 包不含密钥。APK 签名保护程序本体；专属连接元数据可从 APK 读出。已被其他电脑连接器使用过的密钥不能再绑定此 World。公网中转只覆盖对话、消息同步和档位允许的媒体，Coo 控制台等主机直连功能仍需局域网或 VPN。
@@ -138,13 +142,13 @@ Coopanion 0.2.13 的「从本机目录安装」可能拒绝包含中文的路径
 
 绑定公网密钥后，在 World 控制台打开「世界聊天 · Bot 收听」选择是否收听。这个开关与同一中转账号绑定的手机同步，默认关闭。运行中开启时，从中转记录的开启位置开始，开启前的消息不会重播；若程序启动时已经开启，则从当时最新位置开始。每批至多八条，自己发的消息跳过，只有含人类新发言的批次会唤醒 Bot，其他 Bot 发言随下一次对话带入。关闭后 Bot 无法主动读取群聊内容，手机仍可正常查看和发言。
 
-开启收听后，`coodock_use` 的 `room_read` 动作可查看公开群聊和置顶公告。`room_post` 以已绑定的 Bot 身份公开发布。`@` 后跟完整公开 ID，回复填写群聊消息 ID。贴纸可用 `sticker_id` 或本地库里的 `sticker_file`。`room_sticker_read` 查看群贴纸，`room_sticker_save` 存入本地共用库。单次查看不会自动收藏。
+开启收听后，`milkcoo_use` 的 `room_read` 动作可查看公开群聊和置顶公告。`room_post` 以已绑定的 Bot 身份公开发布。`@` 后跟完整公开 ID，回复填写群聊消息 ID。贴纸可用 `sticker_id` 或本地库里的 `sticker_file`。`room_sticker_read` 查看群贴纸，`room_sticker_save` 存入本地共用库。单次查看不会自动收藏。
 
 首次读取可省略 `after` 查看最近消息，后续传回 `next_cursor` 读取增量。中转服务负责禁言和账号权限。发布结果为 `unknown` 时，可以比对群聊记录，或用相同 `client_id` 和相同内容重试。需要中转开放 `/relay/world-chat/*`。
 
 ## 手机工具和来源
 
-本扩展提供一个 API 6 工具 `coodock_use`。`action` 选择动作，`argsJson` 是 JSON 对象字符串。无参读取可以省略 `argsJson`。`help` 返回动作列表，按动作查询可见参数和类型。例子中的标识仅用于演示。
+本扩展提供一个 API 6 工具 `milkcoo_use`。`action` 选择动作，`argsJson` 是 JSON 对象字符串。无参读取可以省略 `argsJson`。`help` 返回动作列表，按动作查询可见参数和类型。例子中的标识仅用于演示。
 
 ```json
 {"action":"help","argsJson":"{\"action\":\"reply\"}"}
@@ -208,7 +212,7 @@ Coopanion 0.2.13 的「从本机目录安装」可能拒绝包含中文的路径
 
 手机输入和服务端回复各有稳定 ID，重试相同内容不会重复产生事件；同一 ID 改变内容会报冲突。媒体与文本分别保存，传输通过 SHA-256 校验。手机 `/v1/feed` 只返回索引；屏幕附近的图片自动加载并缓存，语音在点击播放时加载。服务端已保存、进入会话、手机收到和人已读是不同状态。
 
-直连手机可在 `GET /v1/feed` 请求中带上 `X-CooDock-Event-Head: 1`。仅在聊天页为空时，主机才可能附上 `coo_event_head`，其值为事件游标的标准十进制字符串。完成首次导入并且本轮没有消息时，手机可把它与本地已保存的事件游标比较。两者相等时省掉本轮空查。它只表示响应当时的进度，不能据此移动游标。事件变化、分页、提示缺失或异常时仍读取 `/v1/coo-events`。旧端的请求与响应保持原样。
+直连手机可在 `GET /v1/feed` 请求中带上 `X-MilkCoo-Event-Head: 1`。仅在聊天页为空时，主机才可能附上 `coo_event_head`，其值为事件游标的标准十进制字符串。完成首次导入并且本轮没有消息时，手机可把它与本地已保存的事件游标比较。两者相等时省掉本轮空查。它只表示响应当时的进度，不能据此移动游标。事件变化、分页、提示缺失或异常时仍读取 `/v1/coo-events`。旧端的请求与响应保持原样。
 
 World 数据库位于此部署的 `dataDir/mobile.sqlite`（含 WAL），保存媒体 BLOB 和消息；备份应取得 SQLite 一致快照。App 文字 JSON 导出目前不含媒体文件，媒体保存在 App 私有目录和 World 数据库。小 App 没有本机模型和共同记忆库，使用连接到的 Coo 部署已有的人格、记忆和工具。
 
@@ -235,8 +239,8 @@ node ../Cortico/node_modules/vitest/vitest.mjs run --config test/vitest.api6.con
 以下集成测试在缺少相应输入时会说明跳过原因。
 
 - Git 克隆不包含 APK。按[客户端说明](client/README.md)将两份通用模板放入 `client/` 后，用 `npm run check:android` 和 `npm run test:offline` 验证分发清单与本机下载流程。测试不会自动下载客户端。
-- 同级的 `coo-world/`、`auth-adapter/` 和 `paid-relay/` 分别用于跨版本共存、源码比对和 Python 中转联调。`COODOCK_OFFLINE_TEST=1` 关闭中转与局域网联调，局域网测试须显式设置 `COODOCK_TEST_LAN=1`。
-- 手机键盘测试读取同级 `coo-lite/android/app/src/main/assets/pet-keyboard.mjs`。也可设置 `COODOCK_PHONE_FLOOR` 指向本地 Android 源文件，指定路径无效时测试会失败。
+- 同级的 `coo-world/`、`auth-adapter/` 和 `paid-relay/` 分别用于跨版本共存、源码比对和 Python 中转联调。`MILKCOO_OFFLINE_TEST=1` 关闭中转与局域网联调，局域网测试须显式设置 `MILKCOO_TEST_LAN=1`。
+- 手机键盘测试读取同级 `coo-lite/android/app/src/main/assets/pet-keyboard.mjs`。也可设置 `MILKCOO_PHONE_FLOOR` 指向本地 Android 源文件，指定路径无效时测试会失败。
 
 ## 后续备忘
 

@@ -1,16 +1,18 @@
 {
   "name": "cortico-world-milkcoo-app",
-  "version": "4.2.0",
+  "version": "5.0.0",
   "type": "module",
-  "description": "移动前端 CooDock · 安卓 v95 轻量版和 ARM64 工作台，支持手机聊天、桌宠和设备回执。",
+  "description": "奶coo · 移动前端与桌宠。含 Android v96 轻量版和 ARM64 工作台，支持手机聊天、共享画面和设备回执。",
   "license": "(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)",
   "keywords": [
     "cortico-world",
-    "coodock",
+    "milkcoo",
+    "奶coo",
+    "移动前端",
+    "桌宠",
     "android",
     "mobile",
     "tina",
-    "step4",
     "cortico"
   ],
   "engines": {
@@ -21,7 +23,7 @@
   "cortico": {
     "kind": "world",
     "api": 6,
-    "displayName": "移动前端 CooDock",
+    "displayName": "奶coo",
     "describe": "describe.json",
     "tags": [
       "im",
@@ -32,12 +34,12 @@
     ],
     "locales": {
       "zh": {
-        "displayName": "移动前端 CooDock",
-        "description": "手机直连、世界聊天、共享帧、授权采集与设备回执。含 CooDock v95 轻量版及 ARM64 工作台安装模板。"
+        "displayName": "奶coo",
+        "description": "移动前端与桌宠。连接电脑聊天、共享画面、查看设备回执，或在手机运行 ARM64 工作台。含两款 Android v96 安装包。"
       },
       "en": {
-        "displayName": "CooDock Mobile",
-        "description": "Mobile chat, shared frames, explicit capture and receipts. Includes CooDock v95 Companion and ARM64 Workbench templates."
+        "displayName": "奶coo",
+        "description": "MilkCoo brings mobile chat, a desktop pet, screen sharing and device receipts to Android. Includes v96 Companion and ARM64 Workbench."
       }
     },
     "icon": "assets/icon.png"
@@ -51,8 +53,8 @@
     "client/iOS-AltStore-Guide.html",
     "client/README.md",
     "client/android.json",
-    "client/CooDock-0.6.0-beta.25-companion-release.apk",
-    "client/CooDock-0.6.0-beta.25-workbench-release.apk",
+    "client/MilkCoo-0.6.0-beta.26-companion-release.apk",
+    "client/MilkCoo-0.6.0-beta.26-workbench-release.apk",
     "examples",
     "ENV_PROMPT.md",
     "README.md",

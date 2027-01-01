@@ -11,14 +11,14 @@ import { ecosystemPanel } from '../src/ecosystem-panel.mjs';
 
 const html = readFileSync(new URL('../client/DevicePanel.html', import.meta.url), 'utf8');
 function emptyClientDir(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'coodock-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'milkcoo-test-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return pathToFileURL(dir + sep);
 }
 
 test('missing, unrecognized and truncated templates leave the manual connection flow available', async t => {
   const root = emptyClientDir(t);
-  writeFileSync(new URL('CooDock-personal.apk', root), 'not a template');
+  writeFileSync(new URL('MilkCoo-personal.apk', root), 'not a template');
   writeFileSync(new URL(release.companion.file, root), 'truncated');
   const clients = clientTemplates(root);
   assert.deepEqual(clients.android, []);
@@ -45,24 +45,23 @@ test('read the exact approved bytes and refuse a same-length replacement or dele
   await assert.rejects(readTemplate(entry), { message: 'APP_NOT_AVAILABLE', status: 503 });
 });
 
-test('the panel labels only available variants, reports file size and scopes the v71 warning', () => {
-  const companion = { variant: 'companion', versionCode: 95, label: 'CooDock Companion v95',
+test('the panel labels only available variants, reports file size and explains the new installation', () => {
+  const companion = { variant: 'companion', versionCode: 96, label: '奶coo Companion v96',
     route: '/_coo/install.apk', size: 16 * 1024 * 1024 };
-  const workbench = { variant: 'workbench', versionCode: 71, label: 'CooDock Workbench v71',
+  const workbench = { variant: 'workbench', versionCode: 96, label: '奶coo Workbench v96',
     route: '/_coo/install-workbench.apk', size: 80 * 1024 * 1024 };
   const single = devicePanel(html, { android: [companion] }, 'http://desk.local:7801');
-  assert.match(single, /Companion v95/);
+  assert.match(single, /Companion v96/);
   assert.match(single, /16\.0 MiB/);
   assert.match(single, /desk\.local:7801/);
   assert.doesNotMatch(single, /核对监听范围/);
   assert.doesNotMatch(single, /install-workbench|统计服务地址/);
-  const mixed = devicePanel(html, { android: [companion, workbench] }, '');
-  assert.match(mixed, /Workbench v71/);
-  assert.match(mixed, /v71 含旧版统计服务地址/);
-  assert.ok(mixed.includes(release.releaseUrl));
-  const current = devicePanel(html, { android: [companion, { ...workbench, versionCode: 95, label: 'CooDock Workbench v95' }] }, '');
+  const current = devicePanel(html, { android: [companion, workbench] }, '');
+  assert.match(current, /Workbench v96/);
+  assert.match(current, /独立安装.*重新配对/);
+  assert.ok(single.includes(release.releaseUrl));
   assert.doesNotMatch(current, /v71|统计服务地址|从 GitHub 下载/);
   const accounts = ecosystemPanel({ providers: [], services: [] }, 'fixture', null, [companion]);
-  assert.match(accounts, /href="\/_coo\/install\.apk".+Companion v95/);
+  assert.match(accounts, /href="\/_coo\/install\.apk".+Companion v96/);
   assert.doesNotMatch(accounts, /install-workbench/);
 });

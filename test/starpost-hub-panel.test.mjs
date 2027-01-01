@@ -111,5 +111,5 @@ test('a standalone session is used only on explicit confirmation, with a renewal
   ui.proofNeedsRenewal = true;
   await ui.nodes.refresh.onclick();
   assert.equal(ui.nodes['resume-host'].hidden, true);
-  assert.match(ui.nodes.account.textContent, /重新获取 CooDock 授权证明/);
+  assert.match(ui.nodes.account.textContent, /重新获取 奶coo 授权证明/);
 });

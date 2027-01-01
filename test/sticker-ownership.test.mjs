@@ -12,11 +12,11 @@ const { TinaMobileWorld } = await import('../src/world.mjs');
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==', 'base64');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 function fixture(t) {
-  const root = fs.mkdtempSync(join(tmpdir(), 'coodock-sticker-ownership-')), dataDir = join(root, 'data');
+  const root = fs.mkdtempSync(join(tmpdir(), 'milkcoo-sticker-ownership-')), dataDir = join(root, 'data');
   fs.mkdirSync(dataDir);
   t.after(() => {
     assert.equal(dirname(resolve(root)), resolve(tmpdir()));
-    assert.match(basename(root), /^coodock-sticker-ownership-/);
+    assert.match(basename(root), /^milkcoo-sticker-ownership-/);
     fs.rmSync(root, { recursive: true, force: true });
   });
   return { root, dataDir, ownDir: join(dataDir, 'milkcoo_app', 'stickers') };
@@ -67,11 +67,11 @@ test('startup, upload, duplicate updates and group save never read or write anot
   for (const path of foreign.filter(x=>x.endsWith('foreign.png'))) assert.deepEqual(fs.readdirSync(dirname(path)), ['foreign.png']);
 });
 
-test('legacy CooDock metadata migrates read-only, retaining labels and ignoring missing foreign image references', t => {
+test('legacy MilkCoo metadata migrates read-only, retaining labels and ignoring missing foreign image references', t => {
   const { dataDir, ownDir } = fixture(t); fs.mkdirSync(ownDir, { recursive: true });
   fs.writeFileSync(join(ownDir, 'mine.png'), png);
   const legacy = join(dataDir, 'milkcoo_app', 'sticker-index.json');
-  fs.writeFileSync(legacy, JSON.stringify({ [hash(png)]: {hash:hash(png),file:'mine.png',label:'existing label',sources:['coodock-world-chat'],count:4},
+  fs.writeFileSync(legacy, JSON.stringify({ [hash(png)]: {hash:hash(png),file:'mine.png',label:'existing label',sources:['milkcoo-world-chat'],count:4},
     foreign:{hash:'foreign',file:'only-in-qq.png',label:'not ours'} }));
   const before = fs.readFileSync(legacy), lib = new SharedStickerLibrary({ dataDir });
   assert.equal(lib.list().length, 1); assert.equal(lib.list()[0].label, 'existing label');

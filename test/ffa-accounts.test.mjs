@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { ecosystemPanel } from '../src/ecosystem-panel.mjs';
-import { CooDockCloudChannel } from '../src/dock-channel.mjs';
-import { createCooDockFfaAccount } from '../src/ffa-account.mjs';
+import { MilkCooCloudChannel } from '../src/dock-channel.mjs';
+import { createMilkCooFfaAccount } from '../src/ffa-account.mjs';
 import { createStandaloneFfaAccount } from '../src/ffa-standalone.mjs';
 import { TinaMobileWorld } from '../src/world.mjs';
 
@@ -22,7 +22,7 @@ const services = capability => ({ get: key => key === 'ffa-hub.login' ? capabili
 test('late service acquisition cannot replace a newer business choice or undo logout', async () => {
   const entered = Promise.withResolvers(), late = Promise.withResolvers();
   let current = 'first';
-  const account = createCooDockFfaAccount(services({
+  const account = createMilkCooFfaAccount(services({
     identity: async () => current ? identity : { status: 'login_required' },
     async signIn() {
       if (current === 'first') { entered.resolve(); return late.promise; }
@@ -48,7 +48,7 @@ test('late service acquisition cannot replace a newer business choice or undo lo
 test('a late channel refresh cannot repopulate cached credentials after cloud logout', async () => {
   const pending = Promise.withResolvers();
   let saved;
-  const channel = new CooDockCloudChannel({ botDir: 'fixture', deployment: deployment() }, {
+  const channel = new MilkCooCloudChannel({ botDir: 'fixture', deployment: deployment() }, {
     cfg: {}, secret: () => saved, storeSecret: (_, value) => { saved = value; },
   }, { refresh: () => pending.promise, serviceSession: () => ready('old').session });
   const attempt = channel.credentials();
@@ -71,16 +71,16 @@ test('a proof stays bound to its installation and device across restarts', async
     return Response.json({ credential: { accessToken: token }, principalType: 'human', subject: 'one',
       deviceId: req.device_id, installationId: req.installation_id, expiresAt: Date.now() + 120000 });
   } };
-  await new CooDockCloudChannel(lan, ctx, null, opts).loginWithProof('synthetic');
-  assert.equal((await new CooDockCloudChannel(lan, ctx, null, opts).credentials()).token, token);
-  assert.equal(await new CooDockCloudChannel({ ...lan, botDir: 'other-pc' }, ctx, null, opts).credentials(), null);
+  await new MilkCooCloudChannel(lan, ctx, null, opts).loginWithProof('synthetic');
+  assert.equal((await new MilkCooCloudChannel(lan, ctx, null, opts).credentials()).token, token);
+  assert.equal(await new MilkCooCloudChannel({ ...lan, botDir: 'other-pc' }, ctx, null, opts).credentials(), null);
   lan.deployment.installationId = 'other-install';
-  assert.equal(await new CooDockCloudChannel(lan, ctx, null, opts).credentials(), null);
+  assert.equal(await new MilkCooCloudChannel(lan, ctx, null, opts).credentials(), null);
   assert.equal(requests.length, 1);
 });
 
 async function fixture(t, capability) {
-  const dir = await mkdtemp(join(tmpdir(), 'coodock-login-'));
+  const dir = await mkdtemp(join(tmpdir(), 'milkcoo-login-'));
   const values = new Map([['MILKCOO_APP_TOKEN', 'test-direct-only']]);
   const context = {
     cfg: { host: '127.0.0.1', port: 0 }, dataDir: dir, botDir: dir,
@@ -168,7 +168,7 @@ test('legacy proof needs confirmation and cannot silently select another host ac
   const legacy = JSON.stringify({
     origin: 'https://relay.example.test', subject: 'old', token: 'ffa_local_' + 'x'.repeat(43), expiresAt: Date.now() + 120000,
   });
-  const cloud = new CooDockCloudChannel({ botDir: 'demo', deployment: deployment() },
+  const cloud = new MilkCooCloudChannel({ botDir: 'demo', deployment: deployment() },
     { cfg: {}, secret: () => legacy }, { refresh: () => assert.fail('must not select another account') },
     { origin: 'https://relay.example.test' });
   assert.equal(await cloud.credentials(), null);
@@ -193,11 +193,11 @@ test('explicit cloud logout wins a race with a slow confirmation', async t => {
   assert.equal(await cloud.credentials(), null);
 });
 
-test('wrong subject, issuer, scope or service cannot populate the CooDock account', async () => {
+test('wrong subject, issuer, scope or service cannot populate the MilkCoo account', async () => {
   for (const invalid of [{ subject: 'other' }, { issuer: 'https://other.example.test' },
     { scope: 'other' }, { audience: 'starpost' }]) {
     const result = ready('first');
-    const account = createCooDockFfaAccount(services({ identity: async () => identity, signIn: async () => result }));
+    const account = createMilkCooFfaAccount(services({ identity: async () => identity, signIn: async () => result }));
     await account.refresh();
     Object.assign(result.session, invalid);
     await assert.rejects(account.refresh(), /FFA_SERVICE_SESSION_MISMATCH/);
@@ -209,7 +209,7 @@ test('an independent proof cannot be replaced by a host refresh or revoked by ho
   const lan = { botDir: 'demo', deployment: deployment() };
   let saved;
   const ctx = { cfg: {}, secret: () => saved, storeSecret: (_, value) => { saved = value; } };
-  const cloud = new CooDockCloudChannel(lan, ctx, {
+  const cloud = new MilkCooCloudChannel(lan, ctx, {
     refresh: async () => ({ serviceStatus: 'ready' }), serviceSession: () => ready('host').session,
   }, {
     origin: 'https://relay.example.test',
@@ -268,7 +268,7 @@ test('a denied proof pauses the cloud instead of silently switching to a host id
   const lan = { botDir: 'fixture', deployment: deployment(), prepare: () => null, revoke() {} };
   let saved, hostChecks = 0;
   const ctx = { cfg: {}, secret: () => saved, storeSecret: (_, value) => { saved = value; } };
-  const cloud = new CooDockCloudChannel(lan, ctx, {
+  const cloud = new MilkCooCloudChannel(lan, ctx, {
     refresh: async () => { hostChecks++; return { serviceStatus: 'ready' }; },
     serviceSession: () => ready('host').session,
   }, {

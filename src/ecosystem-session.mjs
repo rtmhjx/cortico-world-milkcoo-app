@@ -1,9 +1,11 @@
-import { AuthSessions, AuthError as EcosystemError } from './vendor/coodock-auth-adapter/index.mjs';
+import { AuthSessions, AuthError as EcosystemError } from './vendor/auth-adapter/index.mjs';
 export { EcosystemError };
-export { createProviderBridge } from './vendor/coodock-auth-adapter/index.mjs';
+export { createProviderBridge } from './vendor/auth-adapter/index.mjs';
 
 export const ECOSYSTEM_VERSION = 1;
-export const ECOSYSTEM_SECRET = 'COODOCK_ECOSYSTEM_SESSIONS_V1';
+// Keep existing host sessions. New sessions and updates are written to the current key.
+const PREVIOUS_STORAGE_KEY = 'COODOCK_ECOSYSTEM_SESSIONS_V1';
+export const ECOSYSTEM_SECRET = 'MILKCOO_ECOSYSTEM_SESSIONS_V1';
 export const DEFAULT_SERVICE_CATALOG = Object.freeze([
   Object.freeze({ id: 'starpost', title: '星邮', description: '私聊、群聊与人机交互', worldId: 'starpost', authProvider: 'ins-identity' }),
 Object.freeze({ id: 'flower-town', title: '花语乡', description: '小镇、场景与活动', worldId: 'bloom', authProvider: 'ins-identity' }),
@@ -16,7 +18,7 @@ export class EcosystemSessions extends AuthSessions {
     now = () => Date.now(), ticketLifetimeMs = 15 * 60_000 } = {}) {
     super({
       storage: {
-        read: typeof context.secret === 'function' ? key => context.secret(key) : undefined,
+        read: typeof context.secret === 'function' ? key => context.secret(key) ?? context.secret(PREVIOUS_STORAGE_KEY) : undefined,
         write: typeof context.storeSecret === 'function' ? (key, value) => context.storeSecret(key, value) : undefined,
       },
       storageKey: ECOSYSTEM_SECRET, services,

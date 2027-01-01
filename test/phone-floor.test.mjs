@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const source = process.env.COODOCK_PHONE_FLOOR
-  ? pathToFileURL(process.env.COODOCK_PHONE_FLOOR)
+const source = process.env.MILKCOO_PHONE_FLOOR
+  ? pathToFileURL(process.env.MILKCOO_PHONE_FLOOR)
   : new URL('../../coo-lite/android/app/src/main/assets/pet-keyboard.mjs', import.meta.url);
-const optional = !process.env.COODOCK_PHONE_FLOOR && !existsSync(source);
+const optional = !process.env.MILKCOO_PHONE_FLOOR && !existsSync(source);
 const { createPhoneFloor } = optional ? {} : await import(source.href);
 const options = { skip: optional && 'Optional Android pet-keyboard.mjs is absent' };
 

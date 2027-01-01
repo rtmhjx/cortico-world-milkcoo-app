@@ -34,7 +34,7 @@
 
 - 官方仓库：<https://github.com/Unnori/cortico-world-bottle-client>
 - npm 元数据声明 MIT；`world/page.ts` 是本次原生适配的 API 依据。
-- 原有发现接口仍可用：`/api/webui/providers/world%3Abottle/panels/mailbox/status` 返回 `url`（本机 loopback 信箱）。CooDock 的瓶桥通过已有认证连接访问该接口。
+- 原有发现接口仍可用：`/api/webui/providers/world%3Abottle/panels/mailbox/status` 返回 `url`（本机 loopback 信箱）。奶coo 的瓶桥通过已有认证连接访问该接口。
 - 新原生前端经 `BottleBridge.invoke(method,path,body)` 调 JSON，路径为原信箱相对路径。不会将网页装进 App，也不把手机连接凭据交给前端页面。
 
 ### JSON 接口

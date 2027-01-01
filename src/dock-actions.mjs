@@ -57,7 +57,7 @@ const helpText = new Map();
 const helpSchema = object({ action: string });
 const maxArgs = 65536;
 export const toolSchemas = [{
-  name: 'coodock_use', tags: ['flow'],
+  name: 'milkcoo_use', tags: ['flow'],
   description: 'Phone reply: device_id,in_reply_to,text|handle. camera reads the shared camera frame. screen reads the shared screen frame. capture requests a new frame.',
   parameters: object({
     action: { ...string, enum: ['help', ...list] },
@@ -119,10 +119,10 @@ function bad(error, detail) {
 }
 
 export function resolveDock(input) {
-  if (!isObject(input) || typeof input.action !== 'string') return bad('INVALID_COODOCK_INPUT', 'Expected { action, argsJson }.');
+  if (!isObject(input) || typeof input.action !== 'string') return bad('INVALID_MILKCOO_INPUT', 'Expected { action, argsJson }.');
   const { action, argsJson, ...flat } = input;
   const help = action === 'help';
-  const unknown = name => bad('UNKNOWN_COODOCK_ACTION', `Unknown action "${name}" (allowed: ${list.join(', ')})`);
+  const unknown = name => bad('UNKNOWN_MILKCOO_ACTION', `Unknown action "${name}" (allowed: ${list.join(', ')})`);
   if (!help && !Object.hasOwn(actions, action)) return unknown(action);
   let args;
   if (argsJson === undefined) {
@@ -132,20 +132,20 @@ export function resolveDock(input) {
       const { required } = actions[action][0].parameters;
       if (required.length || action === 'room_post') {
         const fields = required.length ? required : ['text'];
-        return bad('INVALID_COODOCK_INPUT', `Missing argsJson for ${action}. Include ${fields.join(', ')}. help/devices/status/screen/camera/stickers/room_read can omit argsJson.`);
+        return bad('INVALID_MILKCOO_INPUT', `Missing argsJson for ${action}. Include ${fields.join(', ')}. help/devices/status/screen/camera/stickers/room_read can omit argsJson.`);
       }
     }
-    if (JSON.stringify(flat).length > maxArgs) return bad('INVALID_COODOCK_INPUT', 'Flat arguments exceed the JSON size limit.');
+    if (JSON.stringify(flat).length > maxArgs) return bad('INVALID_MILKCOO_INPUT', 'Flat arguments exceed the JSON size limit.');
     args = flat;
   } else {
-    if (typeof argsJson !== 'string' || argsJson.length > maxArgs) return bad('INVALID_COODOCK_INPUT', 'Expected a JSON object string up to 65536 characters.');
-    if (Object.keys(flat).length) return bad('INVALID_COODOCK_INPUT', 'Do not mix argsJson with top-level keys.');
+    if (typeof argsJson !== 'string' || argsJson.length > maxArgs) return bad('INVALID_MILKCOO_INPUT', 'Expected a JSON object string up to 65536 characters.');
+    if (Object.keys(flat).length) return bad('INVALID_MILKCOO_INPUT', 'Do not mix argsJson with top-level keys.');
     try { args = parseArgs(argsJson); }
-    catch { return bad('INVALID_COODOCK_ARGS_JSON', 'argsJson must be valid JSON.'); }
+    catch { return bad('INVALID_MILKCOO_ARGS_JSON', 'argsJson must be valid JSON.'); }
   }
   if (help) {
     const problem = validate(args, helpSchema);
-    if (problem) return bad('INVALID_COODOCK_INPUT', problem);
+    if (problem) return bad('INVALID_MILKCOO_INPUT', problem);
     if (args.action === undefined) return { response: JSON.stringify({ actions: list }) };
     if (!Object.hasOwn(actions, args.action)) return unknown(args.action);
     if (!helpText.has(args.action)) helpText.set(args.action, JSON.stringify({ action: args.action, variants: actions[args.action] }));
@@ -153,6 +153,6 @@ export function resolveDock(input) {
   }
   const media = action === 'reply' && isObject(args) && Object.hasOwn(args, 'handle');
   const problem = validate(args, actions[action][media ? 1 : 0].parameters);
-  if (problem) return bad(action.startsWith('room_') ? 'INVALID_WORLD_CHAT_INPUT' : 'INVALID_COODOCK_ACTION_ARGS', problem);
+  if (problem) return bad(action.startsWith('room_') ? 'INVALID_WORLD_CHAT_INPUT' : 'INVALID_MILKCOO_ACTION_ARGS', problem);
   return { action, args, media };
 }

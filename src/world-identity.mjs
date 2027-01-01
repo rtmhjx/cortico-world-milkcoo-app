@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 export const WORLD_ID = 'milkcoo-app';
 export const LEGACY_WORLD_ID = 'milkcoo_app';
-export const WORLD_LABEL = '移动前端 CooDock';
+export const WORLD_LABEL = '奶coo';
 
 const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -56,7 +56,7 @@ function migrateVisibility(dataDir) {
   if (!isRecord(visibility)) throw new Error('Invalid World visibility state');
   if (!Object.hasOwn(visibility, LEGACY_WORLD_ID) || Object.hasOwn(visibility, WORLD_ID)) return;
   visibility[WORLD_ID] = visibility[LEGACY_WORLD_ID] !== false;
-  const temporary = path + '.coodock-' + randomUUID();
+  const temporary = path + '.milkcoo-' + randomUUID();
   try {
     writeFileSync(temporary, JSON.stringify(state, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
     renameSync(temporary, path);
@@ -103,7 +103,7 @@ function migrateEnvPrompt(botDir) {
     }
   }
 
-  const temporary = target + '.coodock-' + randomUUID();
+  const temporary = target + '.milkcoo-' + randomUUID();
   try {
     const fd = openSync(temporary, 'wx', 0o600);
     try {
@@ -144,6 +144,6 @@ export function migrateWorldIdentity(context) {
     context.persist(legacy);
     if (!isRecord(readObject(configPath)?.worlds?.[WORLD_ID])) throw new Error('World configuration readback failed');
   } catch {
-    throw new Error('移动前端 CooDock：旧配置、可见性或提示词未能安全迁移，请先关闭此部署的其他实例并检查文件。');
+    throw new Error('奶coo：旧配置、可见性或提示词未能安全迁移，请先关闭此部署的其他实例并检查文件。');
   }
 }

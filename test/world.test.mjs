@@ -74,13 +74,16 @@ async function fixture(t, host = fakeHost()) {
 test('only an empty direct feed can report the current event cursor on request', async t => {
   const { request, world, host, flush } = await fixture(t);
   const path = '/v1/feed?device_id=phone-a';
-  const header = { 'x-coodock-event-head': '1' };
+  const header = { 'x-milkcoo-event-head': '1' };
   const read = async () => (await request(path, undefined, true, header)).body;
   const legacy = (await request(path)).body;
   assert.equal('coo_event_head' in legacy, false);
   assert.equal((await request(path, undefined, false, header)).status, 401);
-  assert.deepEqual((await request(path, undefined, true, { 'x-coodock-event-head': '0' })).body, legacy);
+  assert.deepEqual((await request(path, undefined, true, { 'x-milkcoo-event-head': '0' })).body, legacy);
   assert.deepEqual(await read(), { ...legacy, coo_event_head: '0' });
+  const previousHeader = { 'x-coodock-event-head': '1' };
+  assert.deepEqual((await request(path, undefined, true, previousHeader)).body, await read());
+  assert.deepEqual((await request(path, undefined, true, { ...previousHeader, 'x-milkcoo-event-head': '0' })).body, legacy);
   await host.pushEvent({ source: 'other', type: 'event' }, {});
   assert.deepEqual(await read(), { ...legacy, coo_event_head: '1' });
   assert.equal((await request('/v1/coo-events?after=0')).body.events[0].cursor, 1);
@@ -105,10 +108,10 @@ test('chat remains usable if the optional event cursor is unavailable', async t 
   const legacy = await request(path);
   for (const value of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1, '0', null, undefined]) {
     host.store.latestCursor = () => value;
-    assert.deepEqual(await request(path, undefined, true, { 'x-coodock-event-head': '1' }), legacy);
+    assert.deepEqual(await request(path, undefined, true, { 'x-milkcoo-event-head': '1' }), legacy);
   }
   host.store.latestCursor = () => { throw new Error('events offline'); };
-  assert.deepEqual(await request(path, undefined, true, { 'x-coodock-event-head': '1' }), legacy);
+  assert.deepEqual(await request(path, undefined, true, { 'x-milkcoo-event-head': '1' }), legacy);
 });
 
 test('local control rejects DNS-rebinding hosts without affecting the phone API', async t => {
@@ -120,7 +123,7 @@ test('local control rejects DNS-rebinding hosts without affecting the phone API'
     });
     req.on('error', reject); req.end();
   });
-  for (const path of ['/_coo/ios-pair', '/_coo/install.apk', '/_coo/devices', '/_coo/easytier', '/_coo/model-panel', '/_coo/relay-apk', '/_coo/world-chat']) {
+  for (const path of ['/_coo/milkcoo.png', '/_coo/ios-pair', '/_coo/install.apk', '/_coo/devices', '/_coo/easytier', '/_coo/model-panel', '/_coo/relay-apk', '/_coo/world-chat']) {
     for (const host of [`attacker.example:${port}`, `localhost.attacker.example:${port}`, 'localhost:1']) {
       assert.equal(await get(path, host), 403, `${path} should reject ${host}`);
     }
@@ -458,6 +461,19 @@ test('coalesced dispatch failure does not hot-loop and stop does not restart dis
   assert.equal(world.pending, null);
 });
 
+test('World identity, Android installation page and extension listing use the same name and artwork', async t => {
+  const { world } = await fixture(t);
+  const { cortico } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(world.id, 'milkcoo-app');
+  assert.equal(world.console().label, '奶coo');
+  assert.equal(cortico.displayName, world.console().label);
+  for (const locale of Object.values(cortico.locales)) assert.equal(locale.displayName, cortico.displayName);
+  const icon = await fetch(`http://127.0.0.1:${world.address().port}/_coo/milkcoo.png`);
+  assert.equal(icon.status, 200);
+  assert.equal(icon.headers.get('content-type'), 'image/png');
+  assert.deepEqual(Buffer.from(await icon.arrayBuffer()), readFileSync(new URL(`../${cortico.icon}`, import.meta.url)));
+});
+
 test('World prompt document includes the API 6 description field', () => {
   const world = new TinaMobileWorld({});
   const doc = world.webUi().promptDocs[0];
@@ -468,7 +484,7 @@ test('World prompt document includes the API 6 description field', () => {
   assert.equal(doc.key, 'worlds.milkcoo-app.envPrompt');
   assert.equal(prompt.content, readFileSync(new URL('../ENV_PROMPT.md', import.meta.url), 'utf8'), 'manifest prompt must match the live World prompt');
   assert.deepEqual(manifest.tools, toolSchemas);
-  assert.deepEqual(manifest.tools.map(tool => tool.name), ['coodock_use']);
+  assert.deepEqual(manifest.tools.map(tool => tool.name), ['milkcoo_use']);
 });
 
 test('auto-generated connection secret survives World restart and personalized APK is local-only', needsClients(companion, workbench), async t => {
@@ -484,7 +500,7 @@ test('auto-generated connection secret survives World restart and personalized A
   for (const [route, variant] of [['install.apk', ''], ['install-workbench.apk', '-workbench']]) {
     const response = await fetch(`http://127.0.0.1:${world.address().port}/_coo/${route}`);
     assert.equal(response.status, 200);
-    assert.equal(response.headers.get('content-disposition'), `attachment; filename="CooDock${variant}-personal.apk"`);
+    assert.equal(response.headers.get('content-disposition'), `attachment; filename="MilkCoo${variant}-personal.apk"`);
     const apk = Buffer.from(await response.arrayBuffer());
     assert.ok(apk.includes(Buffer.from(saved)), 'only the private instance APK receives the secret');
     const generic = readFileSync(variant ? workbench : companion);

@@ -7,7 +7,7 @@ const host = process.env.COO_TEST_CORTICO_ROOT || fileURLToPath(new URL('../../C
 const source = resolve(host, 'src').split(sep).join('/') + '/';
 export default {
   root: fileURLToPath(new URL('../', import.meta.url)),
-  cacheDir: join(tmpdir(), 'coodock-vite-' + process.pid),
+  cacheDir: join(tmpdir(), 'milkcoo-vite-' + process.pid),
   resolve: { alias: [
     { find: 'node:sqlite', replacement: fileURLToPath(new URL('./fixtures/native-sqlite.mjs', import.meta.url)) },
     { find: /^cortico\//, replacement: source },

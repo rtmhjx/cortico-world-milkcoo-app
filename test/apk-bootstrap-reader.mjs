@@ -14,6 +14,6 @@ export function readBootstrap(apk) {
     if (apk.readUInt32LE(offset + 8) === 0x54434f4f) return JSON.parse(apk.subarray(offset + 12, offset + 8 + length));
     offset += 8 + length;
   }
-  assert.fail('Printed APK did not contain the CooDock bootstrap');
+  assert.fail('Printed APK did not contain the MilkCoo bootstrap');
 }
 

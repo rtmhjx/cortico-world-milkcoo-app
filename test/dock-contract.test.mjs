@@ -82,7 +82,7 @@ test('a missing shared frame never creates a native request, even with recent de
 test('one action registry serves model schema, parameterless reads, help and typed validation', async t => {
   const { world, use } = fixture(t);
   const tools = world.tools();
-  assert.deepEqual(tools.map(tool => tool.name), ['coodock_use']);
+  assert.deepEqual(tools.map(tool => tool.name), ['milkcoo_use']);
   const actions = body(await tools[0].handler({ action: 'help' })).actions;
   assert.deepEqual(toolSchemas[0].parameters.properties.action.enum, ['help', ...actions]);
   for (const action of actions) {
@@ -91,7 +91,7 @@ test('one action registry serves model schema, parameterless reads, help and typ
     assert.equal(found.variants.length, action === 'reply' ? 2 : 1);
   }
   assert.deepEqual(body(await tools[0].handler({ action: 'devices' })), { devices: [] });
-  assert.equal(body(await use('help', { action: 'toString' })).error, 'UNKNOWN_COODOCK_ACTION');
+  assert.equal(body(await use('help', { action: 'toString' })).error, 'UNKNOWN_MILKCOO_ACTION');
   for (const args of [
     { device_id, source: 'desktop' }, { device_id, source: 'camera', wait_ms: -1 },
     { device_id, source: 'screen', wait_ms: 15001 }, { device_id, source: 'camera', force: true },
@@ -289,7 +289,7 @@ test('a channel replacement cannot relabel a pending capture or read the closed 
 });
 
 test('a phone playback effect is scoped, immutable and independently replayable after restart', async t => {
-  const dir = mkdtempSync(join(tmpdir(), 'coodock-receipts-'));
+  const dir = mkdtempSync(join(tmpdir(), 'milkcoo-receipts-'));
   const file = join(dir, 'mobile.sqlite');
   const { world, events, channel, use } = fixture(t, file);
   const target = { device_id, operation_id: 'op-1' };

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { hostname } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
+import { FFA_SERVICE } from './ffa-account.mjs';
 import { MobileError } from './store.mjs';
 
 const SESSION_KEY = 'MILKCOO_FFA_CLOUD_SESSION';
@@ -9,14 +10,14 @@ const TOKEN = /^ffa_local_[A-Za-z0-9_-]{43}$/;
 const REFRESH_EARLY = 60_000;
 const RENEW_EVERY = 25_000;
 
-export class CooDockCloudChannel {
+export class MilkCooCloudChannel {
   constructor(lan, context, account, { origin = process.env.MILKCOO_DOCK_CLOUD_ORIGIN || CLOUD,
     fetcher = fetch, clock = Date.now } = {}) {
     const url = new URL(origin);
     const loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
     if ((url.protocol !== 'https:' && !(loopback && url.protocol === 'http:')) ||
         url.username || url.password || url.pathname !== '/' || url.search || url.hash)
-      throw new TypeError('Invalid CooDock cloud origin');
+      throw new TypeError('Invalid MilkCoo cloud origin');
     this.lan = lan;
     this.context = context;
     this.initialAccount = account;
@@ -25,7 +26,8 @@ export class CooDockCloudChannel {
     this.fetcher = fetcher;
     this.clock = clock;
     const device = createHash('sha256').update(lan.botDir).digest('hex').slice(0, 32);
-    this.deviceId = 'coodock-pc-' + device;
+    // Existing proofs are bound to the service identity and this exact device ID.
+    this.deviceId = FFA_SERVICE + '-pc-' + device;
     this.state = 'waiting_for_bot';
     this.lastError = null;
     this.local = this.loadSession();
@@ -84,7 +86,7 @@ export class CooDockCloudChannel {
     const identity = this.routeIdentity();
     if (!identity) throw new MobileError('DOCK_CLOUD_BOT_REQUIRED', 409);
     const url = new URL('https://ffahub.net/');
-    url.search = new URLSearchParams({ grant: 'coodock', scope: 'login',
+    url.search = new URLSearchParams({ grant: FFA_SERVICE, scope: 'login',
       installationId: identity.installationId, deviceId: this.deviceId }).toString();
     return { authorizationUrl: url.href, installationId: identity.installationId, deviceId: this.deviceId };
   }
@@ -242,7 +244,7 @@ export class CooDockCloudChannel {
       const state = await this.account.refresh().catch(() => null);
       if (this.generation !== started || this.paused) return null;
       const session = this.account.serviceSession();
-      if (state?.serviceStatus === 'ready' && session?.audience === 'coodock' && session.scope === 'login' &&
+      if (state?.serviceStatus === 'ready' && session?.audience === FFA_SERVICE && session.scope === 'login' &&
           typeof session.accessToken === 'string' && typeof session.subject === 'string' && session.expiresAt > this.clock()) {
         this.hostSession = { source: 'host_login', token: session.accessToken, subject: session.subject,
           businessId: session.businessId, expiresAt: session.expiresAt };

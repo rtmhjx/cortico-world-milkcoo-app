@@ -4,8 +4,8 @@ const esc = text => String(text ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp
 export function ecosystemPanel(catalog, nonce, ffaAccount, android = []) {
   const ready = catalog.providers.some(provider => provider.id === 'ins-identity' && provider.state === 'ready');
   return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CooDock · 服务账号</title><style>body{margin:0;background:#101a23;color:#e5edef;font:16px/1.65 sans-serif}main{max-width:820px;margin:auto;padding:32px 22px}h1{font-size:30px}section{background:#192630;border:1px solid #34464e;border-radius:18px;padding:20px;margin:16px 0}small{color:#a9bcb9}button,a{background:#c3dbca;color:#14291d;border:0;border-radius:10px;padding:12px 18px;font-size:15px;text-decoration:none;cursor:pointer}button:disabled{opacity:.45}pre{white-space:pre-wrap}</style>
-<main><small>COODOCK · SERVICE ACCOUNTS</small><h1>账号跟着连接走</h1><p>App 预载服务的原生界面；服务继续使用各自的后端。这里保存真实登录结果，并在打印 App 时交接。</p>
+<title>奶coo · 服务账号</title><style>body{margin:0;background:#101a23;color:#e5edef;font:16px/1.65 sans-serif}main{max-width:820px;margin:auto;padding:32px 22px}h1{font-size:30px}section{background:#192630;border:1px solid #34464e;border-radius:18px;padding:20px;margin:16px 0}small{color:#a9bcb9}button,a{background:#c3dbca;color:#14291d;border:0;border-radius:10px;padding:12px 18px;font-size:15px;text-decoration:none;cursor:pointer}button:disabled{opacity:.45}pre{white-space:pre-wrap}</style>
+<main><small>奶coo · 服务账号</small><h1>账号跟着连接走</h1><p>App 预载服务的原生界面；服务继续使用各自的后端。这里保存真实登录结果，并在打印 App 时交接。</p>
 ${catalog.services.map(service => `<section><h2>${esc(service.title)}</h2><p>${service.authState === 'connected' ? '已保存服务账号' : '尚未登录'}</p><small>${service.accounts.map(account => esc(account.displayName ?? account.subject)).join(' · ') || '可在 App 中使用原有登录；共同登录接通后也可由此交接。'}</small></section>`).join('')}
 ${ffaAccount ? `<section><h2>FFA Hub 社区账号</h2><p id="ffa-status" role="status">正在查询登录状态…</p>
 ${ffaAccount.canManage ? '<button id="ffa-begin">登录 FFA Hub</button> <button id="ffa-logout" hidden>退出宿主账号</button><div id="ffa-choices"></div><p id="ffa-verify" hidden><a id="ffa-link" target="_blank" rel="noopener noreferrer">打开 FFA Hub 确认</a> 短码 <strong id="ffa-code"></strong></p>' : ''}</section>` : ''}
@@ -21,7 +21,7 @@ ${ffaAccount ? `(() => {
   }
   function show(data) {
     if(begin)begin.hidden=data.status==='ready';if(logout)logout.hidden=data.status!=='ready';
-    status.textContent=data.status==='ready' ? (data.displayName||data.subject)+(data.serviceStatus==='ready'?' · CooDock 服务已登录':data.serviceStatus==='business_account_required'?' · 请选择业务号':' · CooDock 服务需要单独授权') : '尚未登录 FFA Hub';
+    status.textContent=data.status==='ready' ? (data.displayName||data.subject)+(data.serviceStatus==='ready'?' · 奶coo 服务已登录':data.serviceStatus==='business_account_required'?' · 请选择业务号':' · 奶coo 服务需要单独授权') : '尚未登录 FFA Hub';
     if(!get('choices'))return;get('choices').replaceChildren();
     for(const account of data.businessAccounts||[]){
       const id=typeof account==='string'?account:account?.businessId||account?.id;

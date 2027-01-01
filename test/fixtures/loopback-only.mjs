@@ -6,7 +6,7 @@ const servers = new Set();
 const listen = net.Server.prototype.listen;
 const connect = net.Socket.prototype.connect;
 const loopback = new Set(['127.0.0.1', '::1', 'localhost']);
-process.env.COODOCK_OFFLINE_TEST = '1';
+process.env.MILKCOO_OFFLINE_TEST = '1';
 
 net.Server.prototype.listen = function (...args) {
   if (typeof args[0] === 'object' && args[0] !== null && 'port' in args[0]) {

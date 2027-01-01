@@ -12,7 +12,7 @@ function starpostBootstrap(input) {
   const lanHint = hint ? { endpoints: Array.isArray(hint.endpoints) ? hint.endpoints.filter(origin).slice(0, 8) : [],
     installationId: String(hint.installationId ?? '').slice(0, 128), serverFingerprint: String(hint.serverFingerprint ?? '').slice(0, 64) } : undefined;
   return { v: 2, app: 'starpost', hubIssuer: input.hubIssuer, starpostOrigin: input.starpostOrigin,
-    botId: input.botId, botName: String(input.botName ?? input.botId).slice(0, 100), autoEnableCooDock: true, pairTicket: input.pairTicket,
+    botId: input.botId, botName: String(input.botName ?? input.botId).slice(0, 100), autoEnableMilkCoo: true, pairTicket: input.pairTicket,
     ...(lanHint ? { lanHint } : {}) };
 }
 

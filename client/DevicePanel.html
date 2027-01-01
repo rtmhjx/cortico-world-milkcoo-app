@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CooDock · 手机连接</title>
+  <title>奶coo · 手机连接</title>
   <style>
     :root{color-scheme:dark;--bg:#0e1816;--panel:#182722;--line:#30483f;--ink:#eff6ef;--muted:#b4c6bb;--mint:#70e0b7}
     *{box-sizing:border-box}
@@ -17,7 +17,7 @@
     a:focus-visible{outline:3px solid #f7d385;outline-offset:3px}
     a:hover{text-decoration:underline;text-underline-offset:4px}
     .eyebrow{display:flex;align-items:center;gap:8px;color:var(--mint);font-size:12px;font-weight:650;letter-spacing:.12em}
-    .eyebrow::before{content:"";width:16px;height:2px;background:currentColor}
+    .eyebrow img{display:block;width:32px;height:32px;border-radius:10px}
     .block{padding:22px;border-radius:18px;border:1px solid var(--line);background:var(--panel);overflow-wrap:anywhere;min-width:0}
     .first{margin-top:20px;border-color:#456f5d}
     .heading{display:flex;justify-content:space-between;align-items:center;gap:4px 12px;flex-wrap:wrap}
@@ -43,6 +43,7 @@
     .links{display:flex;flex-wrap:wrap;gap:0 18px}
     .tag{display:inline-block;padding:1px 8px;border-radius:8px;margin-left:6px;vertical-align:middle;font-size:12px;color:#eed496;background:#393524}
     .warning{margin-top:10px;color:#ebd398}
+    .migration{padding-top:12px;margin-top:16px;border-top:1px solid var(--line);font-size:14px}
     footer{margin-top:16px;font-size:13px;color:var(--muted)}
     @media(max-width:640px){
       main{padding:22px 14px}.block{padding:15px}.first{margin-top:15px}
@@ -55,13 +56,14 @@
 <body>
 <main>
   <header>
-    <div class="eyebrow">COODOCK · 手机连接</div>
+    <div class="eyebrow"><img src="/_coo/milkcoo.png" alt="" width="32" height="32">奶coo</div>
     <h1>连接你的手机</h1>
-    <p>选一个版本安装，或连接现有客户端。</p>
+    <p>新手机请选择一个版本。已有客户端可以继续直连。</p>
   </header>
   <section class="block first">
     <div class="heading"><h2>安卓手机</h2><a href="/_coo/android-guide">连接与使用指南 ↗</a></div>
     <!--android-->
+    <p class="migration">轻量版和工作台版只需选一个。若已安装 v95 或更早版本，请保留旧应用。奶coo 会独立安装，首次使用需重新配对并授权。</p>
   </section>
   <div class="grid secondary">
     <!--if:relay--><section class="block">

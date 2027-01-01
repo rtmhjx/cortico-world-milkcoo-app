@@ -29,6 +29,10 @@ export class SharedStickerLibrary {
         const raw = JSON.parse(readFileSync(idx, 'utf8'));
         for (const [k, v] of Object.entries(raw)) {
           if (v && typeof v === 'object' && this.findFile(v.file)) {
+            if (Array.isArray(v.sources)) {
+              v.sources = [...new Set(v.sources.map(source =>
+                typeof source === 'string' ? source.replace(/^coodock-(mobile|world-chat)$/, 'milkcoo-$1') : source))];
+            }
             this.meta.set(v.hash || k, v);
           }
         }
@@ -114,11 +118,11 @@ export class SharedStickerLibrary {
     return [...this.meta.values()].some(entry => entry.file === fileName) ? this.readStickerFile(fileName) : null;
   }
 
-  addFromPhone(input) { return this.add(input, 'coodock-mobile'); }
+  addFromPhone(input) { return this.add(input, 'milkcoo-mobile'); }
 
   addFromGroup(input) {
     this.load();
-    const entry = this.add(input, 'coodock-world-chat');
+    const entry = this.add(input, 'milkcoo-world-chat');
     try {
       const file = this.readStickerFile(entry.file);
       const index = JSON.parse(readFileSync(this.ownIndex, 'utf8'));
@@ -132,7 +136,7 @@ export class SharedStickerLibrary {
     const hash = createHash('sha256').update(buf).digest('hex');
     const existing = this.meta.get(hash);
     if (existing && this.readStickerFile(existing.file)?.sha256 === hash) {
-      if (source === 'coodock-world-chat' && existing.sources?.includes(source)) {
+      if (source === 'milkcoo-world-chat' && existing.sources?.includes(source)) {
         if (!existsSync(this.ownIndex)) this.save();
         return existing;
       }

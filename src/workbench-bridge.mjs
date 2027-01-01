@@ -4,7 +4,7 @@ import { DesktopBridge } from './workbench/desktop.mjs';
 import { sealDeployment } from './workbench/deployment-backup.mjs';
 import { captureBackup } from './workbench/capture-backup.mjs';
 import { dirname } from 'node:path';
-import { nativeControlOperation } from './coodock-native-controls.mjs';
+import { nativeControlOperation } from './native-controls.mjs';
 
 /** Exposes the existing Tina computer contracts on the already authenticated Coo channel. */
 export class WorkbenchBridge {

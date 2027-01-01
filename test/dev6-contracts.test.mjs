@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { nativeControlOperation } from '../src/coodock-native-controls.mjs';
+import { nativeControlOperation } from '../src/native-controls.mjs';
 import { WorkbenchBridge } from '../src/workbench-bridge.mjs';
 import { addBootstrap } from '../src/apk-bootstrap.mjs';
 import { companion, needsClients } from './client-fixtures.mjs';

@@ -35,7 +35,7 @@ function mobileHost(directory: string, llm: ResponseClient) {
   return { core: new Core(loaded, { persona, worlds: [world], llm }), world };
 }
 
-test('Cortico API 6 accepts phone blobs and returns their bytes through the CooDock tool', async () => {
+test('Cortico API 6 accepts phone blobs and returns their bytes through the MilkCoo tool', async () => {
   const directory = mkdtempSync(join(tmpdir(), 'coo-real-core-'));
   const llm = { respond: vi.fn(async () => { throw new Error('Unexpected model wake'); }) };
   const { core, world } = mobileHost(directory, llm);

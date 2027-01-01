@@ -12,7 +12,7 @@ const TOKEN = 'synthetic-ecosystem-world-token';
 const headers = { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json' };
 
 async function fixture(t, providers = []) {
-  const dir = mkdtempSync(join(tmpdir(), 'coodock-ecosystem-world-'));
+  const dir = mkdtempSync(join(tmpdir(), 'milkcoo-ecosystem-world-'));
   const secrets = new Map([['TEST', TOKEN]]);
   const host = {
     store: { range: () => [], latestCursor: () => 0 },
@@ -34,7 +34,7 @@ async function fixture(t, providers = []) {
     await world.stop();
     const target = resolve(dir);
     assert.equal(dirname(target), resolve(tmpdir()));
-    assert.match(basename(target), /^coodock-ecosystem-world-/);
+    assert.match(basename(target), /^milkcoo-ecosystem-world-/);
     rmSync(target, { recursive: true, force: true });
   });
   const base = `http://127.0.0.1:${world.address().port}`;

@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.0.0 · 2027-01-02
+
+- 桌面图标、启动页、通知和 World 市场现统一显示「奶coo」。两款 Android v96 都以 `net.tina.milkcoo` 独立安装。请保留旧版数据并在新应用中重新配对、授权。
+- Android 12 及以上使用原生矢量启动动画。奶coo 轻轻歪头、眯眼再回正，首页就绪即可进入。早期系统显示同一画面的静态版。
+- World ID 继续使用 `milkcoo-app`。唯一公开工具改名为 `milkcoo_use`，调用脚本和自定义提示需要同步修改。已有直连和电脑端数据继续使用。
+- 下载页只提供当前发布清单中通过校验的模板。缺少模板时，可从 GitHub 下载通用包并手动连接。
+
 ## 4.2.0 · 2027-01-01
 
 - The World now ships both unpaired Android v95 templates. Companion connects to the desktop. Workbench adds the on-device ARM64 runtime. The Android application ID and both existing download paths are unchanged.
@@ -9,21 +16,21 @@
 
 ## 4.1.0
 
-- Standalone FFA Hub login can now connect to the CooDock channel on explicit local confirmation. Changing accounts or signing out discards the old host lease. Direct phone access keeps its own credential.
+- Standalone FFA Hub login can now connect to the mobile channel on explicit local confirmation. Changing accounts or signing out discards the old host lease. Direct phone access keeps its own credential.
 - One-time proof sessions are tied to the original installation and device. Older saved proofs without this information need a new confirmation. Thanks to [insomnic-Evan for the pairing and account separation feedback](https://github.com/rtmhjx/cortico-world-milkcoo-app/pull/1).
 
-## 4.0.0 — Step 4 CooDock World · 2026-12-30
+## 4.0.0 — Step 4 mobile World · 2026-12-30
 
-- **Upgrade scope**. The standalone World retains `milkcoo-app`, `coodock_use`, Cortico API 6 and Node.js 24+. The npm archive excludes mobile binaries and per-device pairing material. Existing mobile applications keep their own versions.
+- **Upgrade scope**. The standalone World retains its original ID and tool, Cortico API 6 and Node.js 24+. The npm archive excludes mobile binaries and per-device pairing material. Existing mobile applications keep their own versions.
 - **Breaking change for callers**. Private replies require a matching device and source message on the mobile channel. Bridge traffic carries explicit source and reply metadata. A queued reply does not confirm that anyone read it.
 - **Breaking change for capture**. `screen` and `camera` only read existing shared frames. Use `capture` to request a new frame from an active, authorized session.
 - Device receipts separate acknowledgement, execution and effect. Inspect `phase` and `outcome` with `device_result`. Partial or unknown results do not establish completion.
 - Batch delivery receipts survive transient write failures where durable storage is available. Direct mobile clients can skip an empty event fetch. Recovery of hidden messages across restarts also depends on the host Core.
 - Existing licensing boundaries and historical client notices are preserved. See [migration notes](README.md) before updating scripts and prompt overrides.
 
-## 0.6.0-beta.1 — unified 4-tab CooDock v71 client & dev.6 World contracts
+## 0.6.0-beta.1 — unified 4-tab Android v71 client & dev.6 World contracts
 
-- Bundled fresh Android APKs (CooDock-0.6.0-beta.1-companion-debug.apk and CooDock-0.6.0-beta.1-workbench-debug.apk, package net.tina.coodock, versionCode 71, commit d1e87b0) with unified 4-tab shell, FFA Hub PR #1 auth, Bambu-style multi-agent switcher, and 3-zone editable Coo tab.
+- Bundled both Android v71 installers (commit d1e87b0) with unified 4-tab shell, FFA Hub PR #1 auth, Bambu-style multi-agent switcher, and 3-zone editable Coo tab.
 - Aligned World backend with dev.6 contracts: lanEndpoint and hostLabel bootstrap preservation, /api/prompts/prefix, /api/worlds/visibility, /api/session/reload-prefix, and /api/worlds/activation status confirmation.
 - Replaced legacy dev.2 APK templates in client/ and synced public source to rtmhjx/cortico-world-milkcoo-app.
 
@@ -34,7 +41,7 @@ Local undeployed candidate: restores fixed native management transactions, pins 
 ## 2026-11-14 — isolated sticker storage
 
 - Removed automatic discovery, reading and rewriting of QQ/other-World sticker libraries.
-- Images and index now live exclusively in milkcoo_app/stickers; prior CooDock-only index is read-only compatibility input.
+- Images and index now live exclusively in milkcoo_app/stickers; prior MilkCoo-only index is read-only compatibility input.
 - Preserve phone upload/download, explicit public-room saves and duplicate-save behavior. Storage failures no longer report a successful save.
 - Added author, the messaging tag and the public World source repository: https://github.com/rtmhjx/cortico-world-milkcoo-app.
 
@@ -57,17 +64,17 @@ Local undeployed candidate: restores fixed native management transactions, pins 
 
 - 安卓增加「世界聊天」入口。绑定公网中转账号后可进同一个大厅，支持文字、表情包、引用回复和 `@`。收到的表情可收藏。
 - Cortico Bot 可在用户开启收听后接收新群消息。手机与电脑使用同一个收听开关，默认关闭。
-- 市场条目沿用「移动前端coodock」。从扩展页更新并重启 Coo，再从 World 下载新的安卓 APK 覆盖安装。已绑定的中转账号可直接进入大厅。
+- 从扩展页更新并重启 Coo，再从 World 下载新的安卓 APK 覆盖安装。已绑定的中转账号可直接进入大厅。
 
 ## 0.5.0-beta.5（控制台连接状态）
 
 - World 卡片提供独立的「本机通道」和「公网中转」状态灯，分别表示电脑本机监听和公网连接器轮询状态。
-- 使用 Coopanion 0.2.13 可识别的 World ID `milkcoo-app`，启用后在侧栏显示「移动前端coodock」及状态灯。
+- 使用 Coopanion 0.2.13 可识别的 World ID `milkcoo-app`，启用后在侧栏显示名称及状态灯。
 - 从旧 ID 升级时沿用启用状态、可见性、设置、连接密钥和数据库。手机接口沿用原来源名，兼容 beta.4 安卓安装包。
 
-## 0.5.0-beta.4（移动前端coodock）
+## 0.5.0-beta.4（移动前端）
 
-- World 更名为「移动前端coodock」，添加公网主页和备用入口。沿用原 World ID 和 npm 包名，已安装用户可以正常升级。
+- 更新了市场名称，添加公网主页和备用入口。沿用原 World ID 和 npm 包名，已安装用户可以正常升级。
 - 在电脑 World 的本机面板填入公网密钥，注册本机后生成专属 Android APK；首启自动配对这台电脑。公网中转支持文字和对应档位的媒体，局域网直连入口保留。
 - npm 包只含无个人配置的通用安装模板。专属 APK 含手机配对信息，请自行保管。iOS 沿用已有直连方式。
 

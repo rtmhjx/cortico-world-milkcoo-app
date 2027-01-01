@@ -8,7 +8,7 @@ test('host compatibility facade reads unchanged v1 secrets and active pointers a
   const legacy = { serviceId: 'starpost', issuer: 'https://old.invalid', subject: 'old-human', botId: 'old-bot',
     providerId: 'legacy', credential: { accessToken: 'synthetic-old-token' }, updatedAt: 1 };
   const key = JSON.stringify(['starpost', 'https://old.invalid', 'old-human', 'old-bot']);
-  const stored = new Map([[ECOSYSTEM_SECRET, JSON.stringify({ version: 1, sessions: [legacy], active: { starpost: key } })]]);
+  const stored = new Map([['COODOCK_ECOSYSTEM_SESSIONS_V1', JSON.stringify({ version: 1, sessions: [legacy], active: { starpost: key } })]]);
   const auth = new EcosystemSessions({ context: { secret: key => stored.get(key), storeSecret: (key, value) => stored.set(key, value) } });
   assert.equal(auth.sessions('starpost')[0].active, true);
   assert.deepEqual((await dispatchEcosystemRequest(auth, 'GET', '/v1/ecosystem/sessions', { serviceId: 'starpost' })).body.sessions, auth.sessions('starpost'));
@@ -17,10 +17,12 @@ test('host compatibility facade reads unchanged v1 secrets and active pointers a
   auth.adoptSession({ ...legacy, subject: 'new-human' });
   assert.ok(JSON.parse(stored.get(ECOSYSTEM_SECRET)).sessions.some(item => item.subject === 'old-human'));
   assert.equal(JSON.parse(stored.get(ECOSYSTEM_SECRET)).version, 1);
+  const restored = new EcosystemSessions({ context: { secret: key => stored.get(key) } });
+  assert.ok(restored.sessions('starpost').some(item => item.subject === 'new-human'));
 });
 
 test('vendored adapter matches its pinned upstream digests', () => {
-  const root = new URL('../src/vendor/coodock-auth-adapter/', import.meta.url);
+  const root = new URL('../src/vendor/auth-adapter/', import.meta.url);
   const manifest = JSON.parse(readFileSync(new URL('UPSTREAM.json', root), 'utf8'));
   assert.ok(manifest.files.length > 0);
   for (const entry of manifest.files) {
@@ -33,7 +35,7 @@ const upstream = new URL('../../auth-adapter/', import.meta.url);
 test('World vendored generic source matches standalone package byte-for-byte', {
   skip: !existsSync(upstream) && 'Optional auth-adapter checkout is absent',
 }, () => {
-  const root = new URL('../src/vendor/coodock-auth-adapter/', import.meta.url);
+  const root = new URL('../src/vendor/auth-adapter/', import.meta.url);
   const manifest = JSON.parse(readFileSync(new URL('UPSTREAM.json', root), 'utf8'));
   for (const entry of manifest.files) {
     // Support both the original MIT checkout and later checkouts retaining its notice.

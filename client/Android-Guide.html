@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CooDock · 安卓连接与使用</title>
+<title>奶coo · 安卓连接与使用</title>
 <style>
 :root {color-scheme:light dark;font:16px/1.75 system-ui,sans-serif;color:CanvasText;background:Canvas}
 body {max-width:46rem;margin:auto;padding:2rem 1.2rem 4rem}
@@ -13,12 +13,12 @@ code {overflow-wrap:anywhere} summary {cursor:pointer} footer {font-size:.92rem}
 <main>
 <a href="/_coo/devices">← 返回手机连接</a>
 <h1>从安卓手机连接这台电脑</h1>
-<aside>World 4.2.0 的 npm 包附带 CooDock v95。只连接电脑时选 Companion，需要手机本地工作台时选 Workbench（ARM64）。二者使用相同的应用 ID，不能同时安装。覆盖更新前先备份自己的数据。</aside>
-<p>从 GitHub 下载的通用 APK 需要自行配对。设备页下载的专属 APK 含当前连接信息，仅限本人使用。若页面显示 v71，则使用了本机的历史模板。</p>
+<aside>World 5.0.0 附带奶coo v96。只连接电脑选轻量版，想在手机本地运行工作台选工作台版（ARM64）。两版共用应用 ID <code>net.tina.milkcoo</code>，同一台手机只需安装一版。</aside>
+<p>从 GitHub 下载的通用 APK 需要自行配对。设备页下载的专属 APK 含当前连接信息，仅限本人使用。从 v95 或更早版本换过来时，请保留旧应用。奶coo将独立安装，旧应用的本地数据、权限和配对不会自动转入。</p>
 <section id="connection">
 <h2>第一次连接</h2>
 <ol>
-<li>在电脑的「World 总览」中启用移动前端 CooDock。打开「手机安装与连接指南」，核对手机能访问的主机地址和端口。</li>
+<li>在电脑的「World 总览」中启用「奶coo」。打开「手机安装与连接指南」，核对手机能访问的主机地址和端口。</li>
 <li><strong>手机已有客户端</strong>。在 Coo 设备菜单选择「添加设备 → 手动直连」。填写名称、完整地址和该实例的接入密钥，再选「保存并切换」。<code>tokenSecret</code> 是密钥的名称。不要把它当成密钥值。</li>
 <li><strong>电脑有可用模板</strong>。连接页面会列出对应版本。按需从主机下载专属包，私下传到自己的手机，安装后核对设备菜单和当前连接。个人包中包含连接信息，避免公开上传。</li>
 <li>发一条测试消息，确认对应主机可以收到并回复。多套部署共用一台电脑时，每套部署分别添加一个连接。修改地址或端口后重启对应 World，再更新手机连接。</li>

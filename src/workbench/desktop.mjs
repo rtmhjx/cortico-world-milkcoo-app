@@ -24,7 +24,7 @@ export class DesktopBridge {
     if (!/^\/api\/(status|capabilities|events|webui\/manifest|webui\/providers\/[^?]+|config(?:\/options\/[^/?]+)?|worlds(?:\/(activation|visibility|restart))?|providers(?:\/[^/?]+(?:\/(save|delete|activate|test|models))?)?|provider-modules(?:\/(config|preview))?|extensions(?:\/(updates|search|registry|package|check|install|uninstall|index-base|vote|comments))?(?:\?.*)?|prompts(?:\/(prefix|reset))?|session\/reload-prefix|run\/(pause|resume|restart|lifecycle))$/.test(path)
       || !['GET', 'POST'].includes(method)) throw Object.assign(new Error('不支持的电脑设置接口: ' + path), { status: 400 });
     if (expectedDeployment !== undefined && expectedDeployment !== this.deploymentFingerprint)
-      throw hostError(409, '电脑控制台与 CooDock 当前部署不匹配，请重新选择目标');
+      throw hostError(409, '电脑控制台与奶coo的部署不一致，请重新选择目标');
     if (path === '/api/run/lifecycle' && method === 'GET') {
       const lifecycle = await this.fetchPublic(path, method);
       this.requireDeployment(lifecycle);
@@ -41,7 +41,7 @@ export class DesktopBridge {
   }
   requireDeployment(lifecycle) {
     if (!this.deploymentFingerprint || lifecycle?.deployment !== this.deploymentFingerprint)
-      throw hostError(409, '电脑控制台与 CooDock 当前部署不匹配，请重新选择目标');
+      throw hostError(409, '电脑控制台与奶coo的部署不一致，请重新选择目标');
   }
   bound() {
     const expected = this.deploymentFingerprint;

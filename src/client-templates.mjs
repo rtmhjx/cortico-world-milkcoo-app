@@ -4,14 +4,6 @@ import { open } from 'node:fs/promises';
 import release from '../client/android.json' with { type: 'json' };
 import { MobileError } from './store.mjs';
 
-// Previous public templates are optional local inputs. Never accept a personalized APK.
-const legacy = {
-  companion: { file: 'CooDock-0.6.0-beta.1-companion-debug.apk', bytes: 15968322,
-    sha256: 'ecb82a431eb7977e7ba3e18da8956b1558c1e86e3cf1a358ffe77239efb5f0e5' },
-  workbench: { file: 'CooDock-0.6.0-beta.1-workbench-debug.apk', bytes: 84315525,
-    sha256: 'f7f5d9631e577b0caf51458ea71f08950735be692be755c5fcb25ae172c0d46c' },
-};
-
 function edition(variant, versionCode) {
   return `${variant === 'workbench' ? 'Workbench' : 'Companion'} v${versionCode}`;
 }
@@ -27,14 +19,12 @@ export function clientTemplates(root = new URL('../client/', import.meta.url)) {
     return null;
   }
   function apk(variant, suffix) {
-    const current = release[variant];
-    const primary = asset(current.file);
-    const spec = primary ? current : legacy[variant];
-    const file = primary ?? asset(spec.file);
+    const spec = release[variant];
+    const file = asset(spec.file);
     if (!file || file.size !== spec.bytes) return null;
-    const versionCode = primary ? release.versionCode : 71;
+    const { versionCode } = release;
     return { ...file, variant, versionCode, sha256: spec.sha256,
-      label: `CooDock ${edition(variant, versionCode)}`, route: `/_coo/install${suffix}.apk`, filename: 'CooDock' + suffix };
+      label: `奶coo ${edition(variant, versionCode)}`, route: `/_coo/install${suffix}.apk`, filename: 'MilkCoo' + suffix };
   }
   const companion = apk('companion', '');
   const workbench = apk('workbench', '-workbench');
@@ -91,11 +81,8 @@ export function devicePanel(html, clients, endpoint) {
     content.push(`<p>${roles.join('，')}。</p>`,
       `<div class="grid downloads">${android.map(downloadButton).join('')}</div>`,
       '<p>专属 APK 含这台主机的连接信息，请只安装在自己的手机上。</p>');
-    if (android.some(app => app.versionCode === 71)) {
-      content.push('<p class="warning">v71 含旧版统计服务地址，只返回首回执。请先核对版本。</p>');
-    }
   } else content.push('<p>未载入安卓模板。已安装的客户端可以手动直连。</p>');
-  if (android.filter(app => app.versionCode === release.versionCode).length < 2) {
+  if (android.length < 2) {
     content.push(`<div class="links"><a href="${release.releaseUrl}" target="_blank" rel="noopener noreferrer">从 GitHub 下载 v${release.versionCode} 通用 APK ↗</a></div>`);
   }
   content.push(`<div class="manual"><p>已有客户端可选「添加设备 → 手动直连」，填写地址和接入密钥。</p>${address ? `<code>${address}</code>` : ''}</div>`);

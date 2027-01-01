@@ -47,7 +47,7 @@ HTTP 路由：
 | POST | `/v1/ecosystem/logout` | `{serviceId,issuer?,subject?,botId?}`，本机解除选定服务绑定 |
 | POST | `/v1/ecosystem/handoff` | `{ticket,deviceId,operationId}`，兑换安装包中的认证交接 |
 
-`logout` 是 CooDock 本地解除绑定，不承诺远程服务 token 已注销；需要远端撤销时由对应 provider 或原服务实现提供。Owner RPC 另支持 `catalog/overview/sessions/login/selectSession/logout/createHandoff/consumeHandoff`。所有方法均不调用模型。
+`logout` 是 奶coo 本地解除绑定，不承诺远程服务 token 已注销；需要远端撤销时由对应 provider 或原服务实现提供。Owner RPC 另支持 `catalog/overview/sessions/login/selectSession/logout/createHandoff/consumeHandoff`。所有方法均不调用模型。
 
 ## 现有服务登录接入
 
@@ -67,7 +67,7 @@ this.ecosystem.adoptSession({
 });
 ```
 
-`credential` 是服务适配器自己的 JSON 对象。v1 示例使用 Bearer token；保留此对象便于今后替换为可交换的短期凭据。CooDock 内部不解析或伪造该服务的 token。
+`credential` 是服务适配器自己的 JSON 对象。v1 示例使用 Bearer token；保留此对象便于今后替换为可交换的短期凭据。奶coo 内部不解析或伪造该服务的 token。
 
 ## ins 的共同 provider 插口
 

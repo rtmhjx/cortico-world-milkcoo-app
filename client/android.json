@@ -1,18 +1,18 @@
 {
-  "packageId": "net.tina.coodock",
-  "versionCode": 95,
-  "releaseUrl": "https://github.com/rtmhjx/cortico-world-milkcoo-app/releases/tag/v4.2.0",
+  "packageId": "net.tina.milkcoo",
+  "versionCode": 96,
+  "releaseUrl": "https://github.com/rtmhjx/cortico-world-milkcoo-app/releases/tag/v5.0.0",
   "certificateSha256": "41842f748846b4568b726c97d43d1cbc8d5e40a6df589945dac35290bfe20eb1",
   "companion": {
-    "file": "CooDock-0.6.0-beta.25-companion-release.apk",
-    "versionName": "0.6.0-beta.25",
-    "bytes": 12886939,
-    "sha256": "928c5a7fb13c29cd48c58b1ecda101306600e925256ae8fbbcd8e4678de8d0b3"
+    "file": "MilkCoo-0.6.0-beta.26-companion-release.apk",
+    "versionName": "0.6.0-beta.26",
+    "bytes": 9647227,
+    "sha256": "fc9bd7b4a041ab8c1b78289ca844cd8e3ddd9b1fc904e96726026a3807c06644"
   },
   "workbench": {
-    "file": "CooDock-0.6.0-beta.25-workbench-release.apk",
-    "versionName": "0.6.0-beta.25-workbench",
-    "bytes": 86272619,
-    "sha256": "225a76fdf837a12decef1eebca36dba721a6ac51414d224a859a4094561e8bd1"
+    "file": "MilkCoo-0.6.0-beta.26-workbench-release.apk",
+    "versionName": "0.6.0-beta.26-workbench",
+    "bytes": 83037003,
+    "sha256": "7b563c76d46d2cf21e33cc86de524a3d0d760ed17ff6d2967dff91d4c13acefc"
   }
 }

@@ -1,8 +1,8 @@
 # Third-party notices
 
-## CooDock Android v95 (0.6.0-beta.25)
+## MilkCoo Android v96 (0.6.0-beta.26)
 
-World 4.2.0 includes the unpaired Companion and ARM64 Workbench templates
+World 5.0.0 includes the unpaired Companion and ARM64 Workbench templates
 identified in [client/android.json](client/android.json). The Android clients
 are separate works. The World licensing option does not relicense their
 components. The APKs include notices for the Tina authentication adapter

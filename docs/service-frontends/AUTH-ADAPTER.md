@@ -1,4 +1,4 @@
-# CooDock 认证接入适配层
+# 奶coo 认证接入适配层
 
 独立的服务会话、身份提供方接线和设备交接模块。可用于普通 Node 服务、App、命令行或 Cortico 适配器；不导入 Cortico，不加载 World，也不要求业务服务相互依赖。正式 Hub URL、OAuth／OIDC 实现、扫码、成员管理及恢复规则由 ins 的驱动提供，本模块没有虚构线上认证端点。
 
@@ -7,8 +7,8 @@
 | 部分 | 入口 | 负责 |
 |---|---|---|
 | 通用 JS | `src/index.mjs` | `AuthSessions`、`createProviderBridge`，服务目录、会话、短时设备交接 |
-| 通用 Java | `android/src/main/java/net/coodock/auth/` | `AuthClient` 驱动编排与脱敏回执、`SessionPersistence` 批次保存／失败恢复 |
-| CooDock World 适配 | `../coo-app-world/src/ecosystem-session.mjs` | 原 Core secret、服务目录及 HTTP 路由的薄接线；保留旧存储 key 和旧会话 |
+| 通用 Java | `android/src/main/java/net/milkcoo/auth/` | `AuthClient` 驱动编排与脱敏回执、`SessionPersistence` 批次保存／失败恢复 |
+| 奶coo World 适配 | `../coo-app-world/src/ecosystem-session.mjs` | 原 Core secret、服务目录及 HTTP 路由的薄接线；保留旧存储 key 和旧会话 |
 | Android 宿主接线 | `EcosystemAuthentication.installDriver()` | IO 执行器、作者登录界面、主线程回调和 App 加密会话存储 |
 | 中转服务接线 | `../paid-relay/federated_auth.py` | 验证端口、共同身份到本地账号映射、本通道安装凭据与默认 text 权益 |
 
@@ -60,7 +60,7 @@ storage.read/write 是**同步、原子**的序列化状态存储接口。write 
 
 `AuthClient.Driver` 使用同步 begin／complete，由宿主放到 IO 执行器；ProviderFlow 将公开流程字段与私有 state 分开。完成时先验证整个会话批次，再交给 SessionSink.save；失败不会发布成功回执。保存失败后的同 Flow 重试复用已验证批次，不重复调用驱动。Flow 不可跨 AuthClient 使用，取消后不再提交。
 
-CooDock 通过 `EcosystemAuthentication.installDriver(driver, presenter, ioExecutor)` 安装一次接线。Presenter 由作者实现：展示原生／系统认证页，回交协议结果，显示成功或失败。默认不安装任何真实驱动；仍保留原服务登录入口。Activity 生命周期、回跳与系统浏览器由接入方实现，本模块不写一个空白登录页假装认证可用。
+奶coo 通过 `EcosystemAuthentication.installDriver(driver, presenter, ioExecutor)` 安装一次接线。Presenter 由作者实现：展示原生／系统认证页，回交协议结果，显示成功或失败。默认不安装任何真实驱动；仍保留原服务登录入口。Activity 生命周期、回跳与系统浏览器由接入方实现，本模块不写一个空白登录页假装认证可用。
 
 Android 仍是一份选中连接下、每服务一份活跃会话。原远端三服务存储键保留；本机主路、检查点与远端分开，新服务使用独立会话命名空间。服务目录可由已认证宿主配置，不再只允许三项写死服务。App 的动态源码模块注册与完整多账号界面不是认证目录的自动能力。
 
@@ -82,4 +82,4 @@ cd paid-relay
 python -m unittest -v test_federated_auth
 ```
 
-Java 17 可编译 `android/src/main/java/net/coodock/auth/*.java` 与 `android/test/AuthClientCheck.java`，运行 AuthClientCheck。Android App 编译另外包含上述独立 Java 目录。所有样本均为合成身份和临时本机数据；本轮不调用真实 Hub、不挂载新服务、不更新线上。
+Java 17 可编译 `android/src/main/java/net/milkcoo/auth/*.java` 与 `android/test/AuthClientCheck.java`，运行 AuthClientCheck。Android App 编译另外包含上述独立 Java 目录。所有样本均为合成身份和临时本机数据；本轮不调用真实 Hub、不挂载新服务、不更新线上。

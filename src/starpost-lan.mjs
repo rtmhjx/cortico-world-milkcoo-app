@@ -10,10 +10,11 @@ import { pipeline } from 'node:stream/promises';
 import { MobileError } from './store.mjs';
 import { readPetResource } from './pet-resources.mjs';
 import { importFigureZip } from './pet-wardrobe.mjs';
-import { nativeControlOperation, isNativeControlPath } from './coodock-native-controls.mjs';
+import { nativeControlOperation, isNativeControlPath } from './native-controls.mjs';
 import { boundWorkbenchSettings, boundedWorlds, boundWorldMarket, saveBoundWorldSettings } from './bound-workbench.mjs';
 import { consoleEntry } from './console-entry.mjs';
 
+// Registry key is defined by the separately installed Starpost World.
 export const STARPOST_LAN = Symbol.for('starpost.coodock.lan.v1');
 export const OWNER_MEDIA_LIMIT = 32 * 1024 * 1024;
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -81,7 +82,7 @@ export function makeLanIdentity(now = Date.now()) {
   const seq = (...parts) => der(0x30, ...parts);
   const hex = (tag, value) => der(tag, Buffer.from(value, 'hex'));
   const algorithm = seq(hex(6, '2a8648ce3d040302'));
-  const name = seq(der(0x31, seq(hex(6, '550403'), der(0x0c, Buffer.from('Starpost CooDock')))));
+  const name = seq(der(0x31, seq(hex(6, '550403'), der(0x0c, Buffer.from('Starpost MilkCoo')))));
   const time = timestamp => der(0x18, Buffer.from(new Date(timestamp).toISOString().replace(/[-:T]/g, '').slice(0, 14) + 'Z'));
   const tbs = seq(der(0xa0, hex(2, '02')), der(2, Buffer.of(1), randomBytes(15)), algorithm, name,
     seq(time(now - 86400000), time(now + 366 * 86400000)), name, publicKey.export({ type: 'spki', format: 'der' }));
@@ -95,7 +96,7 @@ function reply(res, status, value) {
   res.end(JSON.stringify(value));
 }
 
-export class CooDockStarpostLan {
+export class MilkCooStarpostLan {
   constructor(world, dataDir, botDir, clock = Date.now) {
     this.world = world;
     this.binding = world.binding ?? new HostBinding(world.context ?? {}, world.host);
@@ -179,7 +180,7 @@ export class CooDockStarpostLan {
     const previous = this.grants.find(item => item.botId === botId && item.descriptor.installationId === installationId
       && item.descriptor.routeEpoch === routeEpoch && item.descriptor.expiresAt > now);
     if (previous && previous.descriptor.expiresAt - now > 38_000) return previous.descriptor;
-    const descriptor = { version: 1, installationId, routeEpoch, hostName: hostname().replace(/[\x00-\x1f\x7f]/g, '').slice(0, 64) || 'CooDock',
+    const descriptor = { version: 1, installationId, routeEpoch, hostName: hostname().replace(/[\x00-\x1f\x7f]/g, '').slice(0, 64) || 'MilkCoo',
       endpoints, capabilities: caps, lanToken: randomBytes(32).toString('base64url'), serverFingerprint: this.fingerprint, expiresAt };
     this.grants = [{ botId, descriptor, hash: Buffer.from(sha256(descriptor.lanToken), 'hex') }, ...(previous ? [previous] : [])];
     return descriptor;
@@ -453,9 +454,9 @@ export class CooDockStarpostLan {
   async relay(botId, installationId, call) {
     if (!this.matchesDeployment(botId, installationId))
       throw new MobileError('LAN_WORLD_STOPPED', 503);
-    const url = new URL(call.path, 'https://coodock.invalid');
+    const url = new URL(call.path, 'https://milkcoo.invalid');
     if (typeof call.path !== 'string' || !call.path.startsWith('/v1/') || call.path.includes('\\') || call.path.includes('#') ||
-        url.origin !== 'https://coodock.invalid') throw new MobileError('LAN_ROUTE_NOT_FOUND', 404);
+        url.origin !== 'https://milkcoo.invalid') throw new MobileError('LAN_ROUTE_NOT_FOUND', 404);
     const result = body => ({ status: 200, result: body });
     if (isNativeControlPath(url.pathname)) {
       let status = 502, payload = null;
@@ -518,7 +519,7 @@ export class CooDockStarpostLan {
     const transfer = value?.transfer;
     const total = value?.total;
     if (typeof transfer !== 'string' || !/^[a-f0-9-]{36}$/.test(transfer) ||
-        !Number.isInteger(total) || total < 1 || total > (media ? OWNER_MEDIA_LIMIT : 128 * 1024 * 1024)) throw new MobileError('COODOCK_UPLOAD_INVALID');
+        !Number.isInteger(total) || total < 1 || total > (media ? OWNER_MEDIA_LIMIT : 128 * 1024 * 1024)) throw new MobileError('MILKCOO_UPLOAD_INVALID');
     const key = [botId, installationId, media ? 'media' : 'pet', transfer].join(':');
     let entry = this.imports.get(key);
     if (!entry) {

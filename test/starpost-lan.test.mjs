@@ -10,7 +10,7 @@ import { connect } from 'node:tls';
 import { Server } from 'node:net';
 import { request } from 'node:https';
 import { createServer as createHttpServer } from 'node:http';
-import { CooDockStarpostLan, lanEndpoints, makeLanIdentity } from '../src/starpost-lan.mjs';
+import { MilkCooStarpostLan, lanEndpoints, makeLanIdentity } from '../src/starpost-lan.mjs';
 import { starpostPairResult, starpostTemplate } from '../src/starpost-hub-panel.mjs';
 import { addBootstrap } from '../src/apk-bootstrap.mjs';
 import { MobileStore } from '../src/store.mjs';
@@ -29,9 +29,9 @@ test('LAN identity is a verifiable TLS leaf and interface candidates omit softwa
 });
 
 test('LAN media is content-hashed, byte bounded and scoped by bot and deployment', async t => {
-  const home = await mkdtemp(join(tmpdir(), 'coodock-media-'));
+  const home = await mkdtemp(join(tmpdir(), 'milkcoo-media-'));
   t.after(() => rm(home, { recursive: true, force: true }));
-  const dock = new CooDockStarpostLan({}, home, home);
+  const dock = new MilkCooStarpostLan({}, home, home);
   const input = Buffer.from('same bytes in the owner channel');
   const sha = createHash('sha256').update(input).digest('hex');
   const value = await dock.write('10001', 'installation-one', Readable.from([input]), input.length, 'application/octet-stream', sha);
@@ -60,8 +60,8 @@ function publicLeaf(endpoint, fingerprint) {
 }
 
 test('a real loopback TLS connection pins the public leaf and cannot enter a private LAN route', async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'coodock-lan-local-'));
-  const dock = new CooDockStarpostLan({}, directory, directory);
+  const directory = await mkdtemp(join(tmpdir(), 'milkcoo-lan-local-'));
+  const dock = new MilkCooStarpostLan({}, directory, directory);
   t.after(async () => { await dock.close(); await rm(directory, { recursive: true, force: true }); });
 
   // The production listener binds all LAN interfaces. This test only needs
@@ -92,11 +92,11 @@ test('a real loopback TLS connection pins the public leaf and cannot enter a pri
 });
 
 test('real LAN HTTPS enforces auth and keeps direct and relayed media on the same deployment', {
-  skip: process.env.COODOCK_OFFLINE_TEST === '1' || process.env.COODOCK_TEST_LAN !== '1'
-    ? 'Private-interface HTTPS requires an explicit COODOCK_TEST_LAN=1 test run' : false,
+  skip: process.env.MILKCOO_OFFLINE_TEST === '1' || process.env.MILKCOO_TEST_LAN !== '1'
+    ? 'Private-interface HTTPS requires an explicit MILKCOO_TEST_LAN=1 test run' : false,
 }, async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'coodock-lan-wire-'));
-  const dock = new CooDockStarpostLan({}, directory, directory);
+  const directory = await mkdtemp(join(tmpdir(), 'milkcoo-lan-wire-'));
+  const dock = new MilkCooStarpostLan({}, directory, directory);
   t.after(async () => { await dock.close(); await rm(directory, { recursive: true, force: true }); });
   await dock.start();
   const lane = dock.prepare({ botId: '10001', installationId: 'same-deployment', routeEpoch: 3, expiresAt: Date.now() + 60_000 });
@@ -138,7 +138,7 @@ test('real LAN HTTPS enforces auth and keeps direct and relayed media on the sam
 });
 
 test('an authorized Bot discovers scoped services, saves typed settings and submits a pet gesture once', async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'coodock-bound-'));
+  const directory = await mkdtemp(join(tmpdir(), 'milkcoo-bound-'));
   const world = new TinaMobileWorld({ cfg: { petPort: 1, petTouchWindowMs: 0 }, botDir: directory });
   world.store = new MobileStore(':memory:');
   let kicks = 0;
@@ -171,7 +171,7 @@ test('an authorized Bot discovers scoped services, saves typed settings and subm
     async save(input) { Object.assign(config.groups[0].values, input.values); },
   };
   world.workbenchBridge = { desktop };
-  const dock = new CooDockStarpostLan(world, directory, directory);
+  const dock = new MilkCooStarpostLan(world, directory, directory);
   dock.identity = { botId: '10001', installationId: 'runtime-a' };
   dock.routeEpoch = 7;
   dock.provider = async () => ({ active_provider: 'current', instances: [{ name: 'current', ready: true }] });
@@ -216,7 +216,7 @@ test('an authorized Bot discovers scoped services, saves typed settings and subm
 });
 
 test('bound reads and writes never contact another local Cortico deployment', async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'coodock-identity-'));
+  const directory = await mkdtemp(join(tmpdir(), 'milkcoo-identity-'));
   const dataDir = join(directory, 'data');
   const expected = createHash('sha256').update(dataDir).digest('hex');
   let fingerprint = 'f'.repeat(64);
@@ -249,7 +249,7 @@ test('bound reads and writes never contact another local Cortico deployment', as
   const workbenchBridge = new WorkbenchBridge(context, 'fixture');
   const { binding } = workbenchBridge.desktop;
   const world = { context, workbenchBridge, binding, modelControl: new ModelControl(context, binding) };
-  const dock = new CooDockStarpostLan(world, directory, directory);
+  const dock = new MilkCooStarpostLan(world, directory, directory);
   dock.identity = { botId: '10001', installationId: 'paired' };
   const call = (path, method = 'GET', body) => dock.relay('10001', 'paired', { path, method, body });
   for (const path of ['/v1/desktop/settings', '/v1/desktop/activity', '/v1/provider/snapshot', '/v1/desktop/extensions'])
@@ -294,7 +294,7 @@ test('Starpost signed-block extension preserves other signing entries and exclud
 });
 
 test('an explicitly selected Starpost template must exist as a file', async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'coodock-template-'));
+  const directory = await mkdtemp(join(tmpdir(), 'milkcoo-template-'));
   const apk = join(directory, 'preview.apk');
   await writeFile(apk, 'template fixture');
   t.after(() => rm(directory, { recursive: true, force: true }));
@@ -304,8 +304,8 @@ test('an explicitly selected Starpost template must exist as a file', async t =>
 });
 
 test('offline LAN handlers preserve media and reject requests outside the selected deployment', async t => {
-  const directory = await mkdtemp(join(tmpdir(), 'coodock-lan-handlers-'));
-  const dock = new CooDockStarpostLan({}, directory, directory);
+  const directory = await mkdtemp(join(tmpdir(), 'milkcoo-lan-handlers-'));
+  const dock = new MilkCooStarpostLan({}, directory, directory);
   t.after(async () => { await dock.close(); await rm(directory, { recursive: true, force: true }); });
   const deployment = { botId: '10001', installationId: 'local-fixture', routeEpoch: 3, expiresAt: Date.now() + 60_000 };
   dock.setStarpostDeployment(deployment);

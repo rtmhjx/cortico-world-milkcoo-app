@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { HostBinding } from '../src/host-binding.mjs';
-import { CooDockStarpostLan } from '../src/starpost-lan.mjs';
+import { MilkCooStarpostLan } from '../src/starpost-lan.mjs';
 import { TinaMobileWorld } from '../src/world.mjs';
 
 const panel = '/api/webui/providers/world%3Adesktop-pet/panels/pet/state';
@@ -30,7 +30,7 @@ async function listen(t, handler) {
 }
 
 async function deployment(t, name, obsolete) {
-  const dir = mkdtempSync(join(tmpdir(), 'coodock-' + name + '-'));
+  const dir = mkdtempSync(join(tmpdir(), 'milkcoo-' + name + '-'));
   const state = { name, model: 'model-' + name, writes: 0, petWrites: 0, deployment: digest(dir), ready: true,
     petMode: 'panel', active: true, enabled: true, consoleRequests: [], petRequests: [] };
   const pet = await listen(t, (req, res) => {
@@ -106,7 +106,7 @@ test('three concurrent deployments bind models, workbench and pet to live addres
     assert.equal((await call('/v1/desktop/settings')).data.groups[0].id, name);
     assert.equal((await call('/v1/pet/resource?path=/api/state')).data.name, name);
     assert.equal((await call('/v1/pet/prefs', { sound: true })).status, 200);
-    const lane = new CooDockStarpostLan(world, world.context.dataDir, world.context.botDir);
+    const lane = new MilkCooStarpostLan(world, world.context.dataDir, world.context.botDir);
     lane.identity = { botId: '10001', installationId: 'fixture' };
     const services = await lane.relay('10001', 'fixture', { path: '/v1/services', method: 'GET' });
     assert.equal(services.result.services.pet.available, true);

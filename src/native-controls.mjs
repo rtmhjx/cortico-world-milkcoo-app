@@ -1,6 +1,6 @@
 // Identical policy is shipped alongside the partner-operated World connector.
 // This does not grant a lease: both callers must authenticate the active Bot first.
-const deny = (message = 'CooDock 原生操作参数无效', status = 400) => { throw Object.assign(new Error(message), { status }); };
+const deny = (message = '奶coo 原生操作参数无效', status = 400) => { throw Object.assign(new Error(message), { status }); };
 const routes = new Map([
   ['/v1/health', ['GET']], ['/v1/worlds', ['GET']], ['/v1/feed', ['GET']],
   ['/v1/model/status', ['GET']], ['/v1/model', ['GET', 'POST']],
@@ -81,8 +81,8 @@ function frame(body, screen) {
 }
 /** true: supported native route; false: caller must apply its separate fixed route policy. */
 export function nativeControlOperation(method, path, body) {
-  const url = new URL(path, 'https://coodock.invalid');
-  if (url.origin !== 'https://coodock.invalid' || url.hash || url.pathname + url.search !== path) deny('原生路由无效', 403);
+  const url = new URL(path, 'https://milkcoo.invalid');
+  if (url.origin !== 'https://milkcoo.invalid' || url.hash || url.pathname + url.search !== path) deny('原生路由无效', 403);
   const methods = routes.get(url.pathname);
   if (!methods) return false;
   if (!methods.includes(method)) deny('原生路由未开放该方法', 403);

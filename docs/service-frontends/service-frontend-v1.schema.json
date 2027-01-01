@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:coodock:service-frontend:v1",
-  "title": "CooDock preloaded native service frontend manifest v1",
+  "$id": "urn:milkcoo:service-frontend:v1",
+  "title": "奶coo preloaded native service frontend manifest v1",
   "description": "A build-time handoff contract. This manifest does not download or execute code and does not contain credentials.",
   "type": "object",
   "additionalProperties": false,

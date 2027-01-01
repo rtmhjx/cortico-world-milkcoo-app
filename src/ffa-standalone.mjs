@@ -1,4 +1,4 @@
-import { createCooDockFfaAccount } from './ffa-account.mjs';
+import { createMilkCooFfaAccount, FFA_SERVICE } from './ffa-account.mjs';
 import { createFfaHostLogin } from './ffa-host-login.mjs';
 import { ffaTransport } from './ffa-transport.mjs';
 import { MobileError } from './store.mjs';
@@ -11,9 +11,9 @@ export function createStandaloneFfaAccount(context, fetchImpl = fetch) {
 
   const authority = createFfaHostLogin({
     issuer: 'https://ffahub.net',
-    worlds: { [worldId]: 'coodock' },
+    worlds: { [worldId]: FFA_SERVICE },
     interactiveWorld: worldId,
-    hostLabel: 'Tina · CooDock',
+    hostLabel: 'Tina · 奶coo',
     fetcher: (url, options) => fetchImpl(ffaTransport(url), options),
     credentialStore: {
       load() {
@@ -33,7 +33,7 @@ export function createStandaloneFfaAccount(context, fetchImpl = fetch) {
       },
     },
   });
-  const account = createCooDockFfaAccount(authority.forWorld(worldId));
+  const account = createMilkCooFfaAccount(authority.forWorld(worldId));
   return {
     ...account,
     async control(action, businessId) {

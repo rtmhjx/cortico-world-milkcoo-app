@@ -1,6 +1,9 @@
 import { MobileError } from './store.mjs';
 
-export function createCooDockFfaAccount(hostServices) {
+// Registered FFA service name used for both the grant and the audience check.
+export const FFA_SERVICE = 'coodock';
+
+export function createMilkCooFfaAccount(hostServices) {
   const capability = hostServices?.get('ffa-hub.login');
   if (!capability) return null;
   let serviceSession = null;
@@ -22,7 +25,7 @@ export function createCooDockFfaAccount(hostServices) {
     const service = await capability.signIn();
     if (started !== revision) return { status: 'account_changed' };
     const session = service.session;
-    if (service.status === 'ready' && (session?.audience !== 'coodock' || session.scope !== 'login' ||
+    if (service.status === 'ready' && (session?.audience !== FFA_SERVICE || session.scope !== 'login' ||
         (identity.subject !== undefined && session.subject !== identity.subject) ||
         (identity.issuer !== undefined && session.issuer !== identity.issuer))) {
       invalidate();

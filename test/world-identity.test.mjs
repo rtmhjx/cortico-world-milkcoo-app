@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { LEGACY_WORLD_ID, migrateWorldIdentity, WORLD_ID } from '../src/world-identity.mjs';
 
 function fixture(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'coodock-migrate-'));
+  const dir = mkdtempSync(join(tmpdir(), 'milkcoo-migrate-'));
   const config = join(dir, 'config.json');
   const state = join(dir, 'core-state.json');
   const load = (path) => JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/u, ''));
@@ -25,7 +25,7 @@ function fixture(t) {
   };
   t.after(() => {
     assert.equal(dirname(resolve(dir)), resolve(tmpdir()));
-    assert.match(basename(dir), /^coodock-migrate-/);
+    assert.match(basename(dir), /^milkcoo-migrate-/);
     rmSync(dir, { recursive: true, force: true });
   });
   return { dir, config, state, context, load, save };

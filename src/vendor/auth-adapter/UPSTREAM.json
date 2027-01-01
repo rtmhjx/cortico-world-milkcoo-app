@@ -1,6 +1,6 @@
 {
-  "name": "@coodock/auth-adapter",
-  "version": "0.1.0-dev.1",
+  "name": "@milkcoo/auth-adapter",
+  "version": "0.1.0-dev.2",
   "files": [
     {
       "source": "auth-adapter/src/index.mjs",

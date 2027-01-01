@@ -10,10 +10,10 @@ import { clientTemplates, devicePanel, readTemplate } from './client-templates.m
 import { EcosystemSessions, dispatchEcosystemRequest } from './ecosystem-session.mjs';
 import { ServiceFrontends, registerEcosystemProviders, frontendManifest } from './service-frontends.mjs';
 import { ecosystemPanel } from './ecosystem-panel.mjs';
-import { createCooDockFfaAccount } from './ffa-account.mjs';
+import { createMilkCooFfaAccount } from './ffa-account.mjs';
 import { createStandaloneFfaAccount } from './ffa-standalone.mjs';
-import { CooDockStarpostLan } from './starpost-lan.mjs';
-import { CooDockCloudChannel } from './dock-channel.mjs';
+import { MilkCooStarpostLan } from './starpost-lan.mjs';
+import { MilkCooCloudChannel } from './dock-channel.mjs';
 import { starpostHubPanel, starpostPairResult, starpostTemplate } from './starpost-hub-panel.mjs';
 import { readPetResource, writePetPreferences } from './pet-resources.mjs';
 import { PetTransfer } from './pet-transfer.mjs';
@@ -124,6 +124,7 @@ const panelActions = new Map([
 ]);
 const mobileActions = new Set(panelActions.values());
 const clientFiles = {
+  '/_coo/milkcoo.png': ['../assets/icon.png', 'image/png'],
   '/_coo/model-panel': ['../client/ModelPanel.html', 'text/html; charset=utf-8'],
   '/_coo/devices': ['../client/DevicePanel.html', 'text/html; charset=utf-8'],
   '/_coo/android-guide': ['../client/Android-Guide.html', 'text/html; charset=utf-8'],
@@ -184,7 +185,7 @@ const relayErrors = {
   APP_NOT_AVAILABLE: '所选安卓模板缺失或校验失败，请重新安装官方 World 包。',
 };
 function relayApkPanel(nonce, state, android, message = '') {
-  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>公网中转 · 移动前端 CooDock</title>
+  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>公网中转 · 奶coo</title>
   <style>body{background:#101917;color:#eef6ee;font:16px/1.7 system-ui,sans-serif;max-width:720px;margin:auto;padding:32px 20px}section{background:#1a2823;border-radius:18px;padding:22px}p{color:#b4c6bb}input[type=password]{display:block;width:100%;max-width:420px;box-sizing:border-box;padding:11px;border:1px solid #66887b;border-radius:8px;background:#10211c;color:#eef6ee;font:inherit}button,a{display:inline-block;margin:8px 8px 8px 0;padding:10px 16px;border:0;border-radius:9px;background:#66dcaf;color:#071d15;font-weight:700;text-decoration:none}.msg{color:#ffcf91}small{color:#b4c6bb}</style>
   <a href="/_coo/devices">返回手机连接</a><a href="${PUBLIC_HOME}" rel="noreferrer">前往公网主页</a><a href="${PUBLIC_RELAY_ORIGIN}/welcome" rel="noreferrer">备用领取入口</a>
   <h1>公网中转专属 APK</h1><section><p>${relayStatusText[state] ?? relayStatusText.unbound}</p>
@@ -267,7 +268,7 @@ export class TinaMobileWorld {
         [worldSetting + '.consoleUiUrl']: { type: 'string', title: '手机上的完整 Coo 控制台地址', description: '填写手机可访问的完整 HTTP(S) 界面地址，保留域名与路径；留空时在手机设置。不从手机通道地址推算。', 'x-hot': true },
         [worldSetting + '.tokenSecret']: { type: 'string', title: '接入密钥的名称', description: '默认 MILKCOO_APP_TOKEN；这里填写名称，不填写密钥内容。', 'x-hot': false },
         [worldSetting + '.starpostApk']: { type: 'string', title: '已签名星邮 APK 模板路径', description: '留空时查找 STARPOST_APK_TEMPLATE 或 client/Starpost.apk。', 'x-hot': true },
-        [worldSetting + '.starpostBotId']: { type: 'string', title: 'CooDock 静态 Bot ID', description: '未收到同进程星邮部署握手时使用。' },
+        [worldSetting + '.starpostBotId']: { type: 'string', title: '奶coo 静态 Bot ID', description: '未收到同进程星邮部署握手时使用。' },
       } } }],
     links: this.links('下载安卓 APK'),
     lamps: [{ label: '本机通道', state: this.server ? 'online' : 'offline',
@@ -400,7 +401,7 @@ export class TinaMobileWorld {
         }
         return await sharedFrame(this, 'camera', device, session.frame);
       }
-      if (action !== 'reply') throw new MobileError('UNKNOWN_COODOCK_ACTION');
+      if (action !== 'reply') throw new MobileError('UNKNOWN_MILKCOO_ACTION');
       if (call.signal?.aborted) throw new MobileError('CALL_CANCELLED');
       if (!call.callId) throw new MobileError('STABLE_CALL_ID_REQUIRED');
       const device = text(input.device_id, 'device_id', 128);
@@ -453,7 +454,7 @@ export class TinaMobileWorld {
       ...(this.clients?.ipa ? [local('下载 iOS IPA（未签名）', 'ios-unsigned.ipa')] : []),
       local('苹果设备扫码连接', 'ios-pair'),
       ...(apps.length ? [local('填写公网密钥并生成专属 APK', 'relay-apk')] : []),
-      ...(this.starpostLan || this.context.cfg.starpostApk ? [local('星邮 × CooDock 一体化入口', 'starpost-hub')] : []),
+      ...(this.starpostLan || this.context.cfg.starpostApk ? [local('星邮 × 奶coo 一体化入口', 'starpost-hub')] : []),
       local('世界聊天 · Bot 收听', 'world-chat'),
       local('预载服务与共同登录', 'ecosystem'),
       local('跨网连接（EasyTier，可选）', 'easytier'),
@@ -479,7 +480,7 @@ export class TinaMobileWorld {
     this.tokenHash = createHash('sha256').update(`Bearer ${token}`).digest();
     this.ecosystem = new EcosystemSessions({ context: typeof this.context.storeSecret === 'function' ? this.context : {} });
     registerEcosystemProviders(this.ecosystem, this.context);
-    const hostFfaAccount = createCooDockFfaAccount(this.context.hostServices);
+    const hostFfaAccount = createMilkCooFfaAccount(this.context.hostServices);
     this.ffaAccount = hostFfaAccount ?? createStandaloneFfaAccount(this.context);
     this.frontends = new ServiceFrontends().register('bottle', { invoke: async ({ method, path, body }) => {
       try { return { status: 200, body: await this.bottleBridge.invoke(method, path, body) }; }
@@ -517,7 +518,7 @@ export class TinaMobileWorld {
     server.on('error', error => { this.lastError = error.code ?? 'HTTP_SERVER_ERROR'; });
     if (this.context.botDir && this.ffaAccount) {
       try {
-        this.starpostLan = new CooDockStarpostLan(this, dataDir, this.context.botDir);
+        this.starpostLan = new MilkCooStarpostLan(this, dataDir, this.context.botDir);
         this.starpostLan.register();
       } catch {
         await this.starpostLan?.close();
@@ -527,7 +528,7 @@ export class TinaMobileWorld {
     }
     if (this.starpostLan) {
       try {
-        this.dockChannel = new CooDockCloudChannel(this.starpostLan, this.context, hostFfaAccount);
+        this.dockChannel = new MilkCooCloudChannel(this.starpostLan, this.context, hostFfaAccount);
         this.dockChannel.start();
       } catch {
         this.lastError = 'DOCK_CLOUD_CONFIGURATION_INVALID';
@@ -818,13 +819,13 @@ export class TinaMobileWorld {
       const identity = this.starpostLan?.identity;
       if (!identity || !this.starpostLan.issuePair) throw new MobileError('请先启动并认证同一 Bot 的星邮 World', 503);
       const account = await this.ffaAccount?.refresh().catch(() => null);
-      if (account?.status !== 'ready' || account.serviceStatus !== 'ready') throw new MobileError('请先确认桌面 FFA Hub 登录和 CooDock 业务号', 403);
+      if (account?.status !== 'ready' || account.serviceStatus !== 'ready') throw new MobileError('请先确认桌面 FFA Hub 登录和 奶coo 业务号', 403);
       const grant = await this.starpostLan.issuePair().catch(() => { throw new MobileError('未能取得部署端配对票据，请确认 FFA Hub 授权与星邮连接', 503); });
       const bot = { ...identity, botName: grant.botName || identity.botName };
       const pair = starpostPairResult(bot, grant, this.starpostLan?.current(identity.botId));
       if (printing) {
         const apk = addBootstrap(readFileSync(template), pair.bootstrap);
-        res.writeHead(200, { 'content-type': 'application/vnd.android.package-archive', 'content-disposition': 'attachment; filename="Starpost-CooDock.apk"',
+        res.writeHead(200, { 'content-type': 'application/vnd.android.package-archive', 'content-disposition': 'attachment; filename="Starpost-MilkCoo.apk"',
           'cache-control': 'no-store', 'content-length': apk.length });
         res.end(apk); return;
       }
@@ -918,7 +919,7 @@ export class TinaMobileWorld {
         const bytes = await this.printClient(this.clients[variant], { relay: { origin: PUBLIC_RELAY_ORIGIN, key } });
         await relay.bind(key);
         res.writeHead(200, { 'content-type': 'application/vnd.android.package-archive',
-          'content-disposition': `attachment; filename="CooDock-${variant}-relay-personal.apk"`,
+          'content-disposition': `attachment; filename="MilkCoo-${variant}-relay-personal.apk"`,
           'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'content-length': bytes.length });
         res.end(bytes);
       } catch (error) {
@@ -957,7 +958,7 @@ export class TinaMobileWorld {
         bytes = Buffer.from(devicePanel(bytes.toString('utf8'), this.clients, this.mobileEndpoint));
       }
       const headers = { 'content-type': type, 'content-length': bytes.length, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer',
-        'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; img-src data:; style-src 'unsafe-inline'" };
+        'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'" };
       if (url.pathname === '/_coo/ios-source.zip') headers['content-disposition'] = 'attachment; filename="MilkCoo-iOS-0.2.2-source.zip"';
       if (url.pathname === '/_coo/ios-unsigned.ipa') headers['content-disposition'] = 'attachment; filename="MilkCoo-unsigned-0.2.2.ipa"';
       res.writeHead(200, headers); res.end(bytes); return;
@@ -1033,7 +1034,7 @@ export class TinaMobileWorld {
     if (req.method === 'POST' && url.pathname === '/v1/console-input') {
       const body = await readJson(req, 65536);
       const content = text(body.text, 'text', 16000);
-      const deviceId = typeof body.device_id === 'string' && body.device_id.trim() ? body.device_id.trim() : 'coodock-console';
+      const deviceId = typeof body.device_id === 'string' && body.device_id.trim() ? body.device_id.trim() : 'milkcoo-console';
       const now = new Date().toISOString();
       const event = await this.host.pushEvent({
         source: 'console',
@@ -1323,7 +1324,7 @@ export class TinaMobileWorld {
       const page = this.store.feed(device, after, limit);
       // A direct phone can skip an empty event poll when its saved cursor matches.
       // Never include host activity in a scoped or unrequested feed.
-      if (!scopedLan && req.headers['x-coodock-event-head'] === '1' && !page.has_more && !page.items.length) {
+      if (!scopedLan && (req.headers['x-milkcoo-event-head'] ?? req.headers['x-coodock-event-head']) === '1' && !page.has_more && !page.items.length) {
         try {
           const head = this.host.store.latestCursor();
           if (Number.isSafeInteger(head) && head >= 0) page.coo_event_head = String(head);

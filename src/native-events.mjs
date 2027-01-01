@@ -54,7 +54,7 @@ export class NativeEvents {
         && event.meta?.operation_id === operation_id && event.meta?.receipt_kind === kind);
       if (!prior) await world.host.pushEvent({
         source, type, senderKey, ts, origin: 'external', meta,
-        text: `[CooDock ${meta.capability} ${meta.phase} ${meta.outcome}]`,
+        text: `[奶coo ${meta.capability} ${meta.phase} ${meta.outcome}]`,
       }, { deliver: false });
       this.remove.run(operation_id, kind);
     }

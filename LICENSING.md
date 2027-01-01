@@ -1,6 +1,6 @@
 # cortico-world-milkcoo-app 许可范围
 
-本库仅覆盖 CooDock World 中取得完整授权的新增部分。`src/vendor/`、`client/` 中的独立客户端、安装模板、外部服务和第三方素材沿用各自条款。详见[第三方声明](THIRD_PARTY_NOTICES.md)。4.2.0 收录两份 v95 通用 Android 模板。World 的双许可范围保持不变，客户端及嵌入组件仍按各自声明处理。
+本库仅覆盖 奶coo World 中取得完整授权的新增部分。`src/vendor/`、`client/` 中的独立客户端、安装模板、外部服务和第三方素材沿用各自条款。详见[第三方声明](THIRD_PARTY_NOTICES.md)。5.0.0 收录两份 v96 通用 Android 模板。World 的双许可范围保持不变，客户端及嵌入组件仍按各自声明处理。
 
 ## 从哪一版开始
 

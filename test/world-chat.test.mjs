@@ -25,11 +25,11 @@ const feed = (rows, after, enabled = true, revision = 1, limit = 8, start = 0) =
 };
 
 function fixture(t) {
-  const dir = mkdtempSync(join(tmpdir(), 'coodock-world-chat-'));
+  const dir = mkdtempSync(join(tmpdir(), 'milkcoo-world-chat-'));
   t.after(() => {
     const target = resolve(dir);
     assert.equal(dirname(target), resolve(tmpdir()));
-    assert.match(basename(target), /^coodock-world-chat-/);
+    assert.match(basename(target), /^milkcoo-world-chat-/);
     rmSync(target, { recursive: true, force: true });
   });
   const context = { dataDir: dir, botDir: dir };
