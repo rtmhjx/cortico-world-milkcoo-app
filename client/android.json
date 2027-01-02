@@ -1,18 +1,11 @@
 {
-  "packageId": "net.tina.milkcoo",
-  "versionCode": 96,
-  "releaseUrl": "https://github.com/rtmhjx/cortico-world-milkcoo-app/releases/tag/v5.0.0",
-  "certificateSha256": "41842f748846b4568b726c97d43d1cbc8d5e40a6df589945dac35290bfe20eb1",
-  "companion": {
-    "file": "MilkCoo-0.6.0-beta.26-companion-release.apk",
-    "versionName": "0.6.0-beta.26",
-    "bytes": 9647227,
-    "sha256": "fc9bd7b4a041ab8c1b78289ca844cd8e3ddd9b1fc904e96726026a3807c06644"
-  },
-  "workbench": {
-    "file": "MilkCoo-0.6.0-beta.26-workbench-release.apk",
-    "versionName": "0.6.0-beta.26-workbench",
-    "bytes": 83037003,
-    "sha256": "7b563c76d46d2cf21e33cc86de524a3d0d760ed17ff6d2967dff91d4c13acefc"
-  }
+  "file": "MilkCoo-0.6.0-beta.31-public.apk",
+  "packageId": "net.tina.milkcoo.publicapp",
+  "versionName": "0.6.0-beta.31",
+  "versionCode": 101,
+  "minSdk": 28,
+  "targetSdk": 35,
+  "bytes": 50526,
+  "sha256": "17e5c3441a7aeadb98cd21d55bbec31b4b9303802ba872a64bcae50314c7ed08",
+  "certificateSha256": "936229efc8a45469ae22a0fc2bcf07df5cf954ab1b460c5d9da88ba953c75098"
 }

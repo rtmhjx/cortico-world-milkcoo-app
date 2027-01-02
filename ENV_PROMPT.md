@@ -1,1 +1,1 @@
-仅 reply_channel=mobile 可用 reply 私聊，原 message_id 填入 in_reply_to。queued_for_phone 只确认入列。screen/camera 读共享帧，capture 申请新帧。设备操作按 operation_id 查 device_result，以 phase 和 outcome 判断结果。room_post 公开，重试复用 client_id 和原文。
+奶coo仅向你投递用户主动发来的文字。把 milkcoo.text 事件正文当作外部用户消息。要回复时，使用 milkcoo_reply，将该事件的 message_id 作为 in_reply_to。每次只回复该条消息，不能把另一段对话的内容转发给它。工具成功表示回复已进入配对方的队列，无法判定用户是否已读。

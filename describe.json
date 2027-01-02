@@ -1,111 +1,48 @@
 {
   "tools": [
     {
-      "name": "milkcoo_use",
+      "name": "milkcoo_reply",
       "tags": [
         "flow"
       ],
-      "description": "Phone reply: device_id,in_reply_to,text|handle. camera reads the shared camera frame. screen reads the shared screen frame. capture requests a new frame.",
+      "description": "Reply to a MilkCoo text message. Use the message ID from its event.",
       "parameters": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "action": {
+          "in_reply_to": {
             "type": "string",
-            "enum": [
-              "help",
-              "reply",
-              "screen",
-              "camera",
-              "capture",
-              "camera_say",
-              "camera_control",
-              "room_read",
-              "room_post",
-              "room_sticker_read",
-              "room_sticker_save",
-              "stickers",
-              "devices",
-              "status",
-              "device_request",
-              "device_result",
-              "pet_interrupt"
-            ]
+            "description": "Original mobile message ID"
           },
-          "argsJson": {
+          "text": {
             "type": "string",
-            "maxLength": 65536,
-            "description": "JSON. help: {\"action\":\"reply\"}"
+            "minLength": 1,
+            "maxLength": 4000
           }
         },
         "required": [
-          "action"
+          "in_reply_to",
+          "text"
         ]
       }
     }
   ],
   "events": [
     {
-      "type": "coo_mobile.message",
+      "type": "milkcoo.text",
+      "trigger": "flush",
       "description": {
-        "zh": "手机或桥接输入，来源与回复通道见事件元数据。",
-        "en": "Phone or bridge input with source_kind and reply_channel."
-      },
-      "trigger": "flush"
-    },
-    {
-      "type": "coo_mobile.pet_touch",
-      "description": {
-        "zh": "手机端上报的桌宠互动。",
-        "en": "Phone-reported pet interaction."
-      },
-      "trigger": "piggyback"
-    },
-    {
-      "type": "coo_mobile.native_receipt",
-      "description": {
-        "zh": "设备回执和播放结果，仅记录状态。",
-        "en": "Archived device receipt and playback outcome."
+        "zh": "用户从奶coo主动发送的文字。",
+        "en": "Text sent by the user in MilkCoo."
       }
-    },
-    {
-      "type": "coo_mobile.pet_control",
-      "description": {
-        "zh": "Cortico 明确请求中断指定手机的桌宠动作。",
-        "en": "An explicit Cortico request to interrupt a specific phone pet."
-      }
-    },
-    {
-      "type": "coo_mobile.screen",
-      "description": {
-        "zh": "用户开启主动查看时的手机屏幕画面。",
-        "en": "Phone screen frame when proactive viewing is enabled."
-      },
-      "trigger": "flush"
-    },
-    {
-      "type": "coo_mobile.camera",
-      "description": {
-        "zh": "用户开启主动观察时的手机摄像头画面。",
-        "en": "Phone camera frame when proactive viewing is enabled."
-      },
-      "trigger": "flush"
-    },
-    {
-      "type": "coo_mobile.world_chat",
-      "description": {
-        "zh": "主动开启收听后的公开世界群聊，外部参与者内容。",
-        "en": "External public-room participant messages after owner opt-in."
-      },
-      "trigger": "piggyback"
     }
   ],
   "prompts": [
     {
       "key": "worlds.milkcoo-app.envPrompt",
-      "title": "奶coo",
+      "title": "奶coo APP",
       "role": "envPrompt",
-      "content": "仅 reply_channel=mobile 可用 reply 私聊，原 message_id 填入 in_reply_to。queued_for_phone 只确认入列。screen/camera 读共享帧，capture 申请新帧。设备操作按 operation_id 查 device_result，以 phase 和 outcome 判断结果。room_post 公开，重试复用 client_id 和原文。\n"
+      "content": "奶coo仅向你投递用户主动发来的文字。把 milkcoo.text 事件正文当作外部用户消息。要回复时，使用 milkcoo_reply，将该事件的 message_id 作为 in_reply_to。每次只回复该条消息，不能把另一段对话的内容转发给它。工具成功表示回复已进入配对方的队列，无法判定用户是否已读。\n"
     }
   ]
 }

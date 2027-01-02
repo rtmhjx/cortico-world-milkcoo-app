@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+    <path android:fillColor="@color/milkcoo_ink" android:fillAlpha="0.085"
+        android:pathData="M119,187A33,2.2 0,1 0,185 187A33,2.2 0,1 0,119 187Z" />
+    <group android:translateX="80.72" android:translateY="44.44"
+        android:scaleX="0.56" android:scaleY="0.56">
+        <path android:pathData="@string/milkcoo_feet"
+            android:strokeColor="@color/milkcoo_ink" android:strokeWidth="30" android:strokeLineCap="round" />
+        <group android:name="head" android:pivotX="128" android:pivotY="206">
+            <path android:pathData="@string/milkcoo_face_path" android:fillColor="@color/milkcoo_face" />
+            <path android:pathData="@string/milkcoo_body" android:strokeColor="@color/milkcoo_ink"
+                android:strokeWidth="36" android:strokeLineCap="round" />
+            <!-- Paint the curved edge directly. Only the inner pupils need clipping. -->
+            <path android:name="lids" android:pathData="@string/milkcoo_lids_open"
+                android:fillColor="@color/milkcoo_iris" />
+            <clip-path android:name="aperture" android:pathData="@string/milkcoo_lids_open" />
+            <group android:name="gaze">
+                <path android:name="pupils" android:pathData="M103,117A10,10 0,1 0,123 117A10,10 0,1 0,103 117Z M153,117A10,10 0,1 0,173 117A10,10 0,1 0,153 117Z"
+                    android:fillColor="@color/milkcoo_pupil" />
+            </group>
+        </group>
+    </group>
+    <!-- The whole lockup stays inside Android 12's 192 dp splash safe circle. -->
+    <group android:translateX="104" android:translateY="200">
+        <path android:strokeWidth="2.85" android:strokeColor="@color/milkcoo_ink"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M6,0.5 L2.4,13.8 Q7.2,16.4 10.8,20.3 M0.6,6 H10.5 Q10.4,18.7 1.5,23 M12.6,2.4 H22.2 L20.3,10 H24 Q23.7,20.4 22.2,22 Q21.3,23.3 17.5,22.5 M15.7,2.5 Q15.6,17.1 10,23" />
+        <path android:strokeWidth="3.7" android:strokeColor="@color/milkcoo_ink"
+            android:strokeLineCap="round"
+            android:pathData="M42,10 Q40.3,8.1 37.2,8.1 C28.6,8.1 28.6,21.7 37.2,21.7 Q40.2,21.7 42,19.8 M47.3,14.9 A6.65,6.85 0,1 0,60.6 14.9 A6.65,6.85 0,1 0,47.3 14.9 Z M65.8,14.9 A6.65,6.85 0,1 0,79.1 14.9 A6.65,6.85 0,1 0,65.8 14.9 Z" />
+    </group>
+</vector>

@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp" android:height="288dp"
+    android:viewportWidth="288" android:viewportHeight="288">
+    <group android:translateX="16" android:translateY="8">
+        <path android:pathData="@string/milkcoo_feet"
+            android:strokeColor="@color/milkcoo_ink" android:strokeWidth="30" android:strokeLineCap="round" />
+        <group android:name="head" android:pivotX="128" android:pivotY="206">
+            <path android:pathData="@string/milkcoo_face_path" android:fillColor="@color/milkcoo_face" />
+            <path android:pathData="@string/milkcoo_body" android:strokeColor="@color/milkcoo_ink"
+                android:strokeWidth="36" android:strokeLineCap="round" />
+            <!-- Paint the curved edge directly. Only the inner pupils need clipping. -->
+            <path android:name="lids" android:pathData="@string/milkcoo_lids_open"
+                android:fillColor="@color/milkcoo_iris" />
+            <clip-path android:name="aperture" android:pathData="@string/milkcoo_lids_open" />
+            <group android:name="gaze">
+                <path android:name="pupils" android:pathData="M103,117A10,10 0,1 0,123 117A10,10 0,1 0,103 117Z M153,117A10,10 0,1 0,173 117A10,10 0,1 0,153 117Z"
+                    android:fillColor="@color/milkcoo_pupil" />
+            </group>
+        </group>
+    </group>
+</vector>

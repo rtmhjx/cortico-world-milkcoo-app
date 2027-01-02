@@ -1,80 +1,66 @@
 {
   "name": "cortico-world-milkcoo-app",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "type": "module",
-  "description": "奶coo · 移动前端与桌宠。含 Android v96 轻量版和 ARM64 工作台，支持手机聊天、共享画面和设备回执。",
+  "description": "奶coo APP 公版 · 用一次性配对码连接 Cortico，收发文字，和应用内小人互动。适用于 Android 9 及以上版本。",
   "license": "(AGPL-3.0-only OR LicenseRef-rtmhjx-Commercial)",
   "keywords": [
     "cortico-world",
     "milkcoo",
     "奶coo",
-    "移动前端",
-    "桌宠",
     "android",
-    "mobile",
-    "tina",
-    "cortico"
+    "chat"
   ],
   "engines": {
-    "node": ">=24.0.0"
+    "node": ">=24.0.0",
+    "cortico": ">=0.3.0"
   },
   "main": "./src/world.mjs",
   "exports": "./src/world.mjs",
   "cortico": {
     "kind": "world",
     "api": 6,
-    "displayName": "奶coo",
+    "displayName": "奶coo APP",
     "describe": "describe.json",
     "tags": [
       "im",
-      "apps",
-      "experimental",
-      "high-cost",
-      "sensitive-data"
+      "external-setup",
+      "experimental"
     ],
     "locales": {
       "zh": {
-        "displayName": "奶coo",
-        "description": "移动前端与桌宠。连接电脑聊天、共享画面、查看设备回执，或在手机运行 ARM64 工作台。含两款 Android v96 安装包。"
+        "displayName": "奶coo APP",
+        "description": "奶coo APP 公版 · 用一次性配对码连接 Cortico，收发文字，和应用内小人互动。适用于 Android 9 及以上版本。"
       },
       "en": {
-        "displayName": "奶coo",
-        "description": "MilkCoo brings mobile chat, a desktop pet, screen sharing and device receipts to Android. Includes v96 Companion and ARM64 Workbench."
+        "displayName": "MilkCoo App",
+        "description": "Pair using a single-use code for text chat and an in-app pet on Android. Connects to an existing Cortico Core."
       }
     },
-    "icon": "assets/icon.png"
+    "icon": "assets/icon.png",
+    "webUiClient": "src/panel.mjs",
+    "link": "1.0"
   },
   "files": [
     "src",
-    "client/ModelPanel.html",
-    "client/DevicePanel.html",
-    "client/Android-Guide.html",
-    "client/iOS-Guide.html",
-    "client/iOS-AltStore-Guide.html",
-    "client/README.md",
+    "client/MilkCoo-0.6.0-beta.31-public.apk",
     "client/android.json",
-    "client/MilkCoo-0.6.0-beta.26-companion-release.apk",
-    "client/MilkCoo-0.6.0-beta.26-workbench-release.apk",
-    "examples",
+    "assets/icon.png",
     "ENV_PROMPT.md",
+    "describe.json",
     "README.md",
     "LICENSE",
-    "THIRD_PARTY_NOTICES.md",
-    "describe.json",
-    "CHANGELOG.md",
-    "assets/icon.png",
-    "ECOSYSTEM-AUTH-INTERFACE.md",
-    "docs/service-frontends",
     "LICENSES",
     "LICENSING.md",
+    "THIRD_PARTY_NOTICES.md",
+    "licensing.json",
     "CLA.md",
     "CONTRIBUTING.md",
-    "licensing.json"
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "test:offline": "node --import ./test/fixtures/loopback-only.mjs --test test/*.test.mjs",
-    "check": "node --check src/world.mjs && node --check src/store.mjs",
+    "check": "node --check src/world.mjs && node --check src/panel.mjs && node --check src/store.mjs",
     "check:licenses": "node scripts/check-licensing.mjs --pack",
     "check:android": "node scripts/check-android.mjs"
   },
@@ -85,5 +71,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rtmhjx/cortico-world-milkcoo-app.git"
+  },
+  "homepage": "https://github.com/rtmhjx/cortico-world-milkcoo-app#readme",
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -1,0 +1,16 @@
+<resources>
+    <color name="milkcoo_surface">#FFFBEE</color>
+    <color name="milkcoo_ink">#1B1626</color>
+    <color name="milkcoo_face">#FCE44E</color>
+    <color name="milkcoo_iris">#00A870</color>
+    <color name="milkcoo_pupil">#07060B</color>
+
+    <!-- Geometry of the original mascot. Shared by the launcher, splash and status icon. -->
+    <string translatable="false" name="milkcoo_feet">M104,212V241 M150,212V241</string>
+    <string translatable="false" name="milkcoo_face_path">M60,128A68,68 0,1 0,196 128A68,68 0,1 0,60 128Z</string>
+    <string translatable="false" name="milkcoo_body">M182,63.7A84,84 0,1 0,182 192.3</string>
+    <string translatable="false" name="milkcoo_eyes">M97,117A16,16 0,1 0,129 117A16,16 0,1 0,97 117Z M147,117A16,16 0,1 0,179 117A16,16 0,1 0,147 117Z</string>
+    <!-- The apertures share a command sequence so the lids can move without stretching the pupils. -->
+    <string translatable="false" name="milkcoo_lids_open">M91,117 C91,104.85 100.85,95 113,95 C125.15,95 135,104.85 135,117 C135,122.835 132.682,128.43 128.556,132.556 C124.43,136.682 118.835,139 113,139 C107.165,139 101.57,136.682 97.444,132.556 C93.318,128.43 91,122.835 91,117Z M141,117 C141,104.85 150.85,95 163,95 C175.15,95 185,104.85 185,117 C185,122.835 182.682,128.43 178.556,132.556 C174.43,136.682 168.835,139 163,139 C157.165,139 151.57,136.682 147.444,132.556 C143.318,128.43 141,122.835 141,117Z</string>
+    <string translatable="false" name="milkcoo_lids_closed">M93,121 C98,114 105,109 113,109 C121,109 128,114 133,121 C136,125 130,129 127,126 C123,121 118,117 113,117 C108,117 103,121 99,126 C96,129 90,125 93,121Z M143,121 C148,114 155,109 163,109 C171,109 178,114 183,121 C186,125 180,129 177,126 C173,121 168,117 163,117 C158,117 153,121 149,126 C146,129 140,125 143,121Z</string>
+</resources>

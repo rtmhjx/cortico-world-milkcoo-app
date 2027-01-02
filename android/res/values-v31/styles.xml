@@ -1,0 +1,7 @@
+<resources>
+    <style name="LaunchTheme" parent="LaunchPalette">
+        <item name="android:windowSplashScreenBackground">@color/milkcoo_surface</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/milkcoo_wink</item>
+        <item name="android:windowSplashScreenAnimationDuration">513</item>
+    </style>
+</resources>

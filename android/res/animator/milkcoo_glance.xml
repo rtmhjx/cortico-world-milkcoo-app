@@ -1,0 +1,11 @@
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:ordering="sequentially">
+    <objectAnimator android:propertyName="translateX" android:valueType="floatType"
+        android:valueFrom="0" android:valueTo="2.7"
+        android:duration="111" android:interpolator="@android:interpolator/fast_out_slow_in" />
+    <objectAnimator android:propertyName="translateX" android:valueType="floatType"
+        android:valueFrom="2.7" android:valueTo="-0.7"
+        android:duration="166" android:startOffset="90" android:interpolator="@android:interpolator/fast_out_slow_in" />
+    <objectAnimator android:propertyName="translateX" android:valueType="floatType"
+        android:valueFrom="-0.7" android:valueTo="0"
+        android:duration="145" android:interpolator="@android:interpolator/fast_out_slow_in" />
+</set>

@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="406" android:viewportHeight="406">
+    <group android:translateX="90" android:translateY="62">
+        <path android:pathData="@string/milkcoo_feet"
+            android:strokeColor="@color/milkcoo_ink" android:strokeWidth="30" android:strokeLineCap="round" />
+        <path android:pathData="@string/milkcoo_face_path" android:fillColor="@color/milkcoo_face" />
+        <path android:pathData="@string/milkcoo_body"
+            android:strokeColor="@color/milkcoo_ink" android:strokeWidth="36" android:strokeLineCap="round" />
+        <group android:name="eyes" android:pivotY="117">
+            <path android:pathData="@string/milkcoo_eyes" android:fillColor="@color/milkcoo_pupil"
+                android:strokeColor="@color/milkcoo_iris" android:strokeWidth="12" />
+        </group>
+    </group>
+</vector>

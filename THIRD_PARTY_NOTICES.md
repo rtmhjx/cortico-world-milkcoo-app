@@ -1,40 +1,7 @@
-# Third-party notices
+# 奶coo APP 6.0.0 · 组件说明
 
-## MilkCoo Android v96 (0.6.0-beta.26)
+World 使用 Node.js 内置模块，运行时不捆绑 Node.js、Cortico Core 或其他 npm 依赖。宿主为用户另行安装的 [Cortico](https://github.com/Pal-AI-Lab/Cortico)。
 
-World 5.0.0 includes the unpaired Companion and ARM64 Workbench templates
-identified in [client/android.json](client/android.json). The Android clients
-are separate works. The World licensing option does not relicense their
-components. The APKs include notices for the Tina authentication adapter
-and the Starpost frontend in `assets/licenses/`, and the Android component
-license in the offline guide. Workbench includes the Node.js Mobile runtime,
-its native libraries, Cortico and the mobile workbench. See `assets/notices/`,
-`assets/runtime/UPSTREAM-MANIFEST.json` and the package license files.
-The public templates contain no device-specific pairing payload.
+Android 客户端 101 以 GNU AGPL 第 3 版发行，使用奶coo项目图标、矢量动画及原生组件。[对应源码](https://github.com/rtmhjx/cortico-world-milkcoo-app/tree/v6.0.0/android)提供清单、资源、源码与构建脚本，安装包同时保留完整许可证。Android SDK 和构建工具由开发者自行提供。测试使用的 JUnit、Robolectric 和 org.json 均未打入 APK。历史 MIT 许可保留在 [LICENSES/MIT.txt](LICENSES/MIT.txt)。
 
-## Earlier templates and shared dependencies
-
-The Android 0.5.0 full-workbench variant additionally embeds the Tina workbench runtime
-(the companion-only APK excludes it):
-Node.js 24 for ARM64 Android, libc++ and Cortico 0.2.8 at commit
-`ee6fb3e0b71d0c947942d855929f21eb08448ddd` (MIT), with a mobile Chat
-provider and JavaScript module adaptation. Original license texts, source commit,
-module hashes and adaptation details are included in the APK under
-`assets/notices/`, `assets/runtime/UPSTREAM-MANIFEST.json` and the embedded
-packages' license files. AndroidX Compose/Material and Kotlin notices are also
-available in the offline handbook. No Coopanion desktop application, desktop
-pet resources or third-party APK payload is copied into this distribution.
-
-The locally generated pairing QR uses the `vendor/QRCode` component from
-[`qrcode-terminal` 0.12.0](https://github.com/gtanner/qrcode-terminal),
-distributed under Apache License 2.0. Its underlying QRCode for JavaScript
-implementation is copyright Kazuhiko Arase and licensed under the MIT license.
-Both license texts and source notices are included under
-`src/vendor/qrcode-terminal/`. No pairing information is sent to a QR service.
-
-
-## Starpost native Android frontend (0.6.0-dev.1)
-
-The preloaded Android Starpost frontend is adapted from hth768/cortico-world-starpost, commit eff2d7704e33d7ffacca5406065f1c495daef134 (Android 1.10.3), under MIT. Original copyright and license are retained at Android assets/licenses/starpost-MIT.txt and in the source starpost/LICENSE.starpost.txt. Source mapping is in starpost/UPSTREAM-SOURCES.json.
-
-Project Bloom game artwork and server data are not redistributed. Its entry is an author-supplied native frontend slot. The Bottle native module calls the existing Bottle World API; coverage is documented in the author guide.
+本项目不代表上游团队。产品名称和商标归各自权利人所有。

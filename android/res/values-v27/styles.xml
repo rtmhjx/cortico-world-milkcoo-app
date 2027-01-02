@@ -1,0 +1,6 @@
+<resources>
+    <style name="LaunchPalette" parent="LaunchBase">
+        <item name="android:navigationBarColor">@color/milkcoo_surface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

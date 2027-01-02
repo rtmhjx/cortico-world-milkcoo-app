@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="LaunchBase" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@drawable/milkcoo_launch</item>
+        <item name="android:statusBarColor">@color/milkcoo_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">#006749</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    <style name="LaunchTheme" parent="LaunchPalette" />
+</resources>
